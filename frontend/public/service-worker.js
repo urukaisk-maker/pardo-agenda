@@ -1,4 +1,4 @@
-const CACHE_NAME = "pardo-agenda-v4";
+const CACHE_NAME = "pardo-agenda-v5";
 const urlsToCache = [
     "/",
     "/index.html",

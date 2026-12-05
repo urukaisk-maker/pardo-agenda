@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { responder, SUGERENCIAS_IA } from "../utils/pardoIA";
 
 /* ============================================================================
    Asistente Pardo: sugerencias para el día.
@@ -66,6 +67,8 @@ function barajar(lista) {
 }
 
 function Asistente() {
+    const [consulta, setConsulta] = React.useState("");
+    const [respuesta, setRespuesta] = React.useState(null);
     const [sugerencias, setSugerencias] = React.useState([]);
     const [cargando, setCargando] = React.useState(false);
     const [contexto, setContexto] = React.useState([]);
@@ -103,6 +106,64 @@ function Asistente() {
             </header>
 
             <section className="panel">
+                <h3 className="panel__title">Pregunta a Pardo IA</h3>
+                <p className="page__sub" style={{ marginBottom: "10px" }}>
+                    Colorimetría, capilar, INCI, cocina, organización, caja, viajes o visagismo.
+                    Responde con lo que sabe la app: ni claves ni conexión.
+                </p>
+                <form
+                    className="fila"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        setRespuesta(responder(consulta));
+                    }}
+                >
+                    <input
+                        className="input"
+                        style={{ flex: 1, minWidth: "220px" }}
+                        value={consulta}
+                        onChange={(e) => setConsulta(e.target.value)}
+                        placeholder="¿Cómo neutralizo un rubio amarillo?"
+                        aria-label="Consulta para Pardo IA"
+                    />
+                    <button type="submit" className="btn btn--primary">✨ Preguntar</button>
+                </form>
+
+                <div className="acciones" style={{ marginTop: "10px" }}>
+                    {SUGERENCIAS_IA.slice(0, 6).map((s) => (
+                        <button
+                            key={s.texto}
+                            type="button"
+                            className="chip"
+                            style={{ cursor: "pointer" }}
+                            onClick={() => {
+                                setConsulta(s.texto);
+                                setRespuesta(responder(s.texto));
+                            }}
+                        >
+                            {s.icon} {s.texto}
+                        </button>
+                    ))}
+                </div>
+
+                {respuesta && (
+                    <div className="panel" style={{ marginTop: "14px", boxShadow: "none" }}>
+                        <h4 className="panel__title">💡 {respuesta.titulo}</h4>
+                        <ol className="sug-lista" style={{ marginTop: "8px" }}>
+                            {respuesta.pasos.map((paso) => (
+                                <li key={paso} className="sug">
+                                    <span className="sug__texto">{paso}</span>
+                                </li>
+                            ))}
+                        </ol>
+                        <button type="button" className="btn btn--soft btn--mini" style={{ marginTop: "10px" }} onClick={() => { setRespuesta(null); setConsulta(""); }}>
+                            Limpiar
+                        </button>
+                    </div>
+                )}
+            </section>
+
+            <section className="panel" style={{ marginTop: "16px" }}>
                 <h3 className="panel__title">Tu contexto</h3>
                 {contexto.length === 0 ? (
                     <p className="page__sub">

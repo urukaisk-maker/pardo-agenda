@@ -18,6 +18,15 @@ import Temas from "./components/Temas";
 import Asistente from "./components/Asistente";
 import InstalarApp from "./components/InstalarApp";
 import Proyecto from "./components/Proyecto";
+import Peluqueria from "./components/Peluqueria";
+import Salon from "./components/Salon";
+import Cocina from "./components/Cocina";
+import Viajes from "./components/Viajes";
+import Proyectos from "./components/Proyectos";
+import Lookbook from "./components/Lookbook";
+import Musica from "./components/Musica";
+import Bienvenida from "./components/Bienvenida";
+import { leerNombre, onNombreCambia, useNombre } from "./utils/nombre";
 import Navigation from "./components/Navigation";
 import FondoAnime from "./components/FondoAnime";
 import { permisoNotificaciones, pedirPermisoNotificaciones, mostrarNotificacion } from "./utils/notificaciones";
@@ -57,7 +66,6 @@ function AuthProvider({ children }) {
         }
         if (localStorage.getItem("pardo_guest") === "true") {
             setUser({ id: "guest", username: "invitado", email: "invitado@pardo.com" });
-        setLoading(false);
             setLoading(false);
             return;
         }
@@ -320,23 +328,75 @@ function Recordatorios() {
 }
 
 // ============ HOME ============
+const FRASES_PARDO = [
+    "¡Guau! Hoy también vamos a por todas.",
+    "He dormido en la azotea, pero por ti me levanto.",
+    "Un hábito marcado es una piedra menos en la mochila.",
+    "¿Ya has bebido agua? Yo sí. Mucha.",
+    "Si hoy sale mal, mañana tengo la cola más contenta.",
+    "He visto tus logros y estoy impresionado, en serio.",
+    "Descansa un rato: también se entrena durmiendo."
+];
+
 function Home({ user, darkMode }) {
     const [tasks] = useLocalStorage("pardo_calendar", {});
     const [habits] = useLocalStorage("pardo_habits", []);
     const [diary] = useLocalStorage("pardo_diary", []);
     const [xp] = React.useState(() => parseInt(localStorage.getItem("pardo_xp") || "0"));
-    const greeting = new Date().getHours() < 12 ? "Buenos días" : new Date().getHours() < 20 ? "Buenas tardes" : "Buenas noches";
+    const [racha] = React.useState(() => parseInt(localStorage.getItem("pardo_streak") || "0"));
+    const [frase, setFrase] = React.useState("");
+    const nombre = useNombre();
+    const ahora = new Date();
+    const hora = ahora.getHours();
+    const greeting = hora < 12 ? "Buenos días" : hora < 20 ? "Buenas tardes" : "Buenas noches";
+    const fecha = ahora.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+    const hoy = ahora.getFullYear() + "-" + String(ahora.getMonth() + 1).padStart(2, "0") + "-" + String(ahora.getDate()).padStart(2, "0");
+    const tareasHoy = (tasks[hoy] || []).length;
+
+    const hablar = () => {
+        const indice = Math.floor(Math.random() * FRASES_PARDO.length);
+        setFrase(FRASES_PARDO[indice]);
+    };
+
     return (
         <div className="home">
-            <div className="home__mascot" aria-hidden="true">🐕</div>
-            <h1 className="home__title">{greeting}, {user?.username}!</h1>
-            <p className="home__sub">Tienes {Object.keys(tasks).length} días con tareas, {habits.length} hábitos, {diary.length} diario | ⭐ {xp} XP</p>
+            <p className="home__date">{fecha}</p>
+            <button
+                type="button"
+                className="home__mascot"
+                onClick={hablar}
+                aria-label="Saludar a Pardo"
+                title="Dale a Pardo y te dice algo"
+            >
+                🐕
+            </button>
+            {frase && <p className="home__bubble" role="status">{frase}</p>}
+            <h1 className="home__title">{greeting}, {nombre || user?.username}!</h1>
+            <p className="home__sub">
+                {tareasHoy > 0
+                    ? "Hoy tienes " + tareasHoy + (tareasHoy === 1 ? " tarea" : " tareas") + " en el calendario."
+                    : "Hoy no hay tareas apuntadas: buen momento para inventarte una."}
+                {" "}Llevas {racha} días de racha y {xp} XP.
+            </p>
             <div className="home__stats">
                 <div className="stat stat--days"><div className="stat__num">{Object.keys(tasks).length}</div><div className="stat__label">Días</div></div>
                 <div className="stat stat--habits"><div className="stat__num">{habits.length}</div><div className="stat__label">Hábitos</div></div>
                 <div className="stat stat--diary"><div className="stat__num">{diary.length}</div><div className="stat__label">Diario</div></div>
                 <div className="stat stat--xp"><div className="stat__num">{xp}</div><div className="stat__label">XP</div></div>
             </div>
+
+            <section className="home__accesos">
+                <h2 className="home__accesos-title">Directo</h2>
+                <div className="tools__grid">
+                    <Link to="/calendario" className="tool"><span className="tool__icon">📅</span><span className="tool__name">Calendario</span></Link>
+                    <Link to="/habitos" className="tool"><span className="tool__icon">✅</span><span className="tool__name">Hábitos</span></Link>
+                    <Link to="/diario" className="tool"><span className="tool__icon">📔</span><span className="tool__name">Diario</span></Link>
+                    <Link to="/peluqueria" className="tool"><span className="tool__icon">✂️</span><span className="tool__name">Peluquería</span></Link>
+                    <Link to="/cocina" className="tool"><span className="tool__icon">🍳</span><span className="tool__name">Cocina</span></Link>
+                    <Link to="/asistente" className="tool"><span className="tool__icon">🤖</span><span className="tool__name">Pardo IA</span></Link>
+                </div>
+            </section>
+
             <ActivityHeatmap darkMode={darkMode} />
             <Link to="/progreso" className="btn btn--primary home__cta">📸 Ir a mi Progreso</Link>
             <Link to="/instalar" className="btn btn--soft home__cta">⬇️ Instalar la app</Link>
@@ -867,10 +927,11 @@ function MainApp({ user, logout }) {
     ];
     return (
         <div className={"app-shell" + (darkMode ? " app-shell--dark" : "")}>
+            <a href="#contenido" className="skip-link">Saltar al contenido</a>
             <FondoAnime />
             <SplashScreen />
             <Navigation user={user} logout={logout} darkMode={darkMode} setDarkMode={setDarkMode} />
-            <div className="app-main">
+            <div className="app-main" id="contenido" role="main">
                 <Routes>
                     <Route path="/" element={<Home user={user} darkMode={darkMode} />} />
                     <Route path="/calendario" element={<Calendario />} />
@@ -901,6 +962,14 @@ function MainApp({ user, logout }) {
                     <Route path="/asistente" element={<Asistente darkMode={darkMode} />} />
                     <Route path="/instalar" element={<InstalarApp />} />
                     <Route path="/proyecto" element={<Proyecto />} />
+                    <Route path="/peluqueria" element={<Peluqueria />} />
+                    <Route path="/salon" element={<Salon />} />
+                    <Route path="/cocina" element={<Cocina />} />
+                    <Route path="/viajes" element={<Viajes />} />
+                    <Route path="/proyectos" element={<Proyectos />} />
+                    <Route path="/lookbook" element={<Lookbook />} />
+                    <Route path="/musica" element={<Musica />} />
+                    <Route path="/nombre" element={<EditarNombre />} />
                     <Route path="/recuperar" element={<RecuperarPassword darkMode={darkMode} />} />
                     <Route path="/dashboard" element={<DashboardAvanzado darkMode={darkMode} />} />
                     <Route path="/rachas" element={<Rachas darkMode={darkMode} />} />
@@ -913,9 +982,48 @@ function MainApp({ user, logout }) {
         </div>
     );
 }
+/* Cambiar el nombre desde dentro de la agenda */
+function EditarNombre() {
+    const navigate = useNavigate();
+    return (
+        <Bienvenida
+            editar
+            onListo={() => {
+                if (window.history.length > 1) navigate(-1);
+                else navigate("/");
+            }}
+        />
+    );
+}
+
 function App() {
-    const { user, logout, loading } = useAuth();
+    const { user, logout, loading, loginAsGuest } = useAuth();
+    const [nombre, setNombre] = React.useState(leerNombre);
+
+    React.useEffect(() => onNombreCambia(() => setNombre(leerNombre())), []);
+
+    React.useEffect(() => {
+        try {
+            document.title = nombre ? "Pardo Agenda · " + nombre : "Pardo Agenda";
+        } catch (e) { /* sin document */ }
+    }, [nombre]);
+
     if (loading) return <div className="loading-screen"><span className="loading-mascot" aria-hidden="true">🐕</span> Cargando Pardo...</div>;
+
+    /* El nombre es obligatorio: sin él no se entra */
+    if (!nombre) {
+        return (
+            <Router>
+                <Bienvenida
+                    onListo={() => {
+                        setNombre(leerNombre());
+                        if (!user && !localStorage.getItem("pardo_token")) loginAsGuest();
+                    }}
+                />
+            </Router>
+        );
+    }
+
     return (
         <Router>
             <Routes>

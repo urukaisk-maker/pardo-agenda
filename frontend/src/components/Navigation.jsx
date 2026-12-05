@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
+import { useNombre } from "../utils/nombre";
 
 /* ============================================================================
    Categorías de la agenda (solo rutas que existen de verdad)
@@ -26,7 +27,9 @@ const CATEGORIAS = [
       { path: "/calendario", icon: "📅", name: "Calendario" },
       { path: "/habitos", icon: "✅", name: "Hábitos" },
       { path: "/recordatorios", icon: "⏰", name: "Recordatorios" },
-      { path: "/compras", icon: "🛒", name: "Compras" }
+      { path: "/compras", icon: "🛒", name: "Compras" },
+      { path: "/cocina", icon: "🍳", name: "Cocina" },
+      { path: "/proyectos", icon: "📋", name: "Proyectos" }
     ]
   },
   {
@@ -38,7 +41,19 @@ const CATEGORIAS = [
       { path: "/diario", icon: "📔", name: "Diario" },
       { path: "/notas", icon: "📝", name: "Notas" },
       { path: "/deseos", icon: "⭐", name: "Deseos" },
-      { path: "/frases", icon: "💬", name: "Frases" }
+      { path: "/frases", icon: "💬", name: "Frases" },
+      { path: "/viajes", icon: "✈️", name: "Viajes y deseos" }
+    ]
+  },
+  {
+    id: "salon",
+    name: "Salón",
+    icon: "✂️",
+    desc: "Peluquería y negocio",
+    items: [
+      { path: "/peluqueria", icon: "✂️", name: "Peluquería Pro" },
+      { path: "/salon", icon: "💼", name: "Caja y stock" },
+      { path: "/lookbook", icon: "✨", name: "Lookbook" }
     ]
   },
   {
@@ -62,7 +77,8 @@ const CATEGORIAS = [
       { path: "/contactos", icon: "📇", name: "Contactos" },
       { path: "/servicios", icon: "🔗", name: "Servicios" },
       { path: "/juego", icon: "🎮", name: "Atrapa a Pardo" },
-      { path: "/asistente", icon: "🤖", name: "Asistente" }
+      { path: "/musica", icon: "🎵", name: "Estudio de música" },
+      { path: "/asistente", icon: "🤖", name: "Pardo IA" }
     ]
   },
   {
@@ -124,6 +140,7 @@ function Navigation({ user, logout, darkMode, setDarkMode }) {
   const [showSearch, setShowSearch] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [resumen] = useState(leerResumen);
+  const nombre = useNombre();
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
 
@@ -320,6 +337,7 @@ function Navigation({ user, logout, darkMode, setDarkMode }) {
                 >
                   <span className="sidebar__group-icon" aria-hidden="true">{cat.icon}</span>
                   <span className="sidebar__group-name">{cat.name}</span>
+                  <span className="sidebar__group-count" aria-hidden="true">{cat.items.length}</span>
                   <span className="sidebar__chevron" aria-hidden="true">{abierta ? "▾" : "▸"}</span>
                 </button>
                 {abierta && (
@@ -355,8 +373,9 @@ function Navigation({ user, logout, darkMode, setDarkMode }) {
             {darkMode ? "☀️ Modo día" : "🌙 Modo noche"}
           </button>
           <div className="sidebar__user">
-            <span className="sidebar__avatar" aria-hidden="true">👤</span>
-            <span className="sidebar__username" title={user?.username}>{user?.username}</span>
+            <span className="sidebar__avatar" aria-hidden="true">{nombre ? nombre.trim().charAt(0).toUpperCase() : "👤"}</span>
+            <span className="sidebar__username" title={nombre || user?.username}>{nombre || user?.username}</span>
+            <Link to="/nombre" className="sidebar__edit" title="Cambiar mi nombre" aria-label="Cambiar mi nombre">✏️</Link>
             <button onClick={logout} className="sidebar__logout">Salir</button>
           </div>
         </div>

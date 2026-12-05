@@ -1,7 +1,7 @@
 {
   "name": "Pardo Agenda",
   "short_name": "Pardo",
-  "description": "Tu mascota virtual te ayuda a organizarte",
+  "description": "Agenda personal anime con mascota, sin registro y sin conexión",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#04070f",

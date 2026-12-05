@@ -374,6 +374,38 @@ tus imágenes nuevas. Es el tramo con más impacto visual y el de menor riesgo t
   tecnología, privacidad en cuatro preguntas y autoría. Sustituye al registro como
   presentación del proyecto.
 
+### ✅ Módulos traídos de Agenda Miha (miha.es)
+Se revisó el repositorio `urukaisk-maker/zero2-agenda` (React 18 + Vite + Tailwind v4 +
+Supabase) y se **reimplementaron sus funcionalidades** sobre la arquitectura local de Pardo
+(React + CSS propio, sin claves ni servidor). No se copió código: mismo producto, otra base.
+
+| Miha | Pardo | Estado |
+|---|---|---|
+| `/peluqueria` fichas, mezcla, INCI, temporizadores | `/peluqueria` ✂️ | ✅ fichas, calculadora de mezcla, analizador INCI, varios temporizadores con aviso |
+| `/salon` caja, stock, tarifas | `/salon` 💼 | ✅ movimientos + totales, export CSV, stock con alerta, carta de precios |
+| `/cocina` recetario y menú | `/cocina` 🍳 | ✅ recetario, plan semanal y lista de la compra automática |
+| `/lookbook` visagismo | `/lookbook` ✨ | ✅ portfolio con foto por enlace o archivo + notas |
+| `/viajes` wishlist | `/viajes` ✈️ | ✅ hucha por destino, +25 €, barra de progreso |
+| `/proyectos` tablero | `/proyectos` 📋 | ✅ tres columnas con movimiento |
+| `/musica` reproductor | `/musica` 🎵 | ✅ audios en IndexedDB + embeds de Spotify/YouTube |
+| Miha IA (cascada de LLM) | Pardo IA (reglas) | ✅ 10 temas técnicos y de casa + 8 grupos de INCI, sin claves ni red |
+| Supabase (17 tablas + RLS) | `utils/almacen.js` | ✅ local: localStorage + IndexedDB |
+
+**Decisión de arquitectura:** el proyecto Miha depende de Supabase y de claves de LLM.
+Pardo mantiene su promesa de "sin registro y sin claves", así que todo se guarda en el equipo
+y Pardo IA responde con conocimiento fijo del proyecto. Si algún día se quiere nube, el punto
+de cambio es `frontend/src/utils/almacen.js`.
+
+### ✅ Nombre obligatorio antes de entrar
+- Primera pantalla (`Bienvenida`) pide el nombre; **no hay forma de saltarla**: el botón está
+  desactivado y al enviar en blanco sale el error.
+- Se guarda en `pardo_nombre` (localStorage) y aparece en el saludo de la portada, en el pie del
+  sidebar (con su inicial en el avatar), en el título de la ventana (`Pardo Agenda · Nombre`) y
+  en el menú lateral.
+- Se puede cambiar desde el lápiz del sidebar o en `/nombre`, con el mismo formulario precargado.
+- Validación: 2 a 28 caracteres y al menos una letra.
+- Al entrar por primera vez sin cuenta se activa el modo local automáticamente.
+
 ### ⏭️ Siguiente
 - Pulido: foco accesible, contraste, revisión a 375 px, capturas para el README.
 - Fase 6 de arreglos técnicos (ver §5) uno por commit.
