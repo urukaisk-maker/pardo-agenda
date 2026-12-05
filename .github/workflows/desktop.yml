@@ -56,9 +56,12 @@ jobs:
 
       - name: Empaquetar
         working-directory: desktop
+        # Los iconos viven en desktop/resources (buildResources) y el de la
+        # ventana en desktop/assets; el .deb necesita maintainer con email.
         run: npx electron-builder ${{ matrix.target }} --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
       - name: Subir instaladores
         uses: actions/upload-artifact@v4

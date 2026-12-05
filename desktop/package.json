@@ -29,7 +29,7 @@
     "files": [
       "main.js",
       "preload.js",
-      "resources/icon.png"
+      "assets/icon.png"
     ],
     "extraResources": [
       {
@@ -48,8 +48,7 @@
             "x64"
           ]
         }
-      ],
-      "icon": "resources/icon.ico"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -76,18 +75,20 @@
           ]
         }
       ],
-      "icon": "resources/icon.png",
-      "category": "public.app-category.productivity"
+      "category": "public.app-category.productivity",
+      "identity": null
     },
     "linux": {
       "target": [
         "AppImage",
         "deb"
       ],
-      "icon": "resources/icon.png",
       "category": "Office",
       "synopsis": "Agenda personal con mascota",
-      "description": "Pardo Agenda: calendario, hábitos, diario, notas y logros con un shiba que te acompaña. Funciona sin registro."
-    }
+      "description": "Pardo Agenda: calendario, hábitos, diario, notas y logros con un shiba que te acompaña. Funciona sin registro.",
+      "maintainer": "Manuel Casimiro Carrasco <admin@pardo.com>"
+    },
+    "npmRebuild": false,
+    "artifactName": "Pardo-Agenda-${version}-${os}-${arch}.${ext}"
   }
 }
