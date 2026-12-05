@@ -9,6 +9,10 @@ on:
     tags:
       - "v*"
 
+# Necesario para adjuntar los instaladores a un Release
+permissions:
+  contents: write
+
 jobs:
   compilar:
     name: Instalador ${{ matrix.nombre }}
@@ -62,6 +66,20 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Publicar en el Release (solo tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+          fail_on_unmatched_files: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Subir instaladores
         uses: actions/upload-artifact@v4
