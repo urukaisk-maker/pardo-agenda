@@ -76,8 +76,24 @@ Pardo Agenda es una aplicación web completa de organización personal con masco
 ```bash
 git clone https://github.com/urukaisk-maker/pardo-agenda.git
 cd pardo-agenda
-docker-compose up -d --build
+docker compose up -d --build
 ```
+
+### 💻 Desarrollo local (Garuda / Arch / cualquier Linux)
+
+```bash
+./scripts/dev-local.sh          # frontend con recarga en caliente -> http://localhost:3000
+./scripts/dev-local.sh docker   # todo el stack con Docker Compose
+```
+
+Guía completa paso a paso (requisitos, Postgres, variables, problemas típicos):
+**[docs/INSTALACION-LOCAL.md](docs/INSTALACION-LOCAL.md)**
+
+### 🎨 Rediseño Anime Azul
+
+- Estudio técnico y plan por fases: **[docs/ESTUDIO-REMODELACION.md](docs/ESTUDIO-REMODELACION.md)**
+- Tema: `frontend/src/styles/theme-anime.css` · Sistema de temas: `frontend/src/theme.js`
+- Ilustraciones: `frontend/src/assets/` (optimizadas) y `docs/imagenes/fuente/` (originales)
 
 ## 🔑 Credenciales
 

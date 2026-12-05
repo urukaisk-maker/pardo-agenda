@@ -6,3 +6,7 @@ dist/
 build/
 storage/uploads/*
 !storage/uploads/.gitkeep
+
+# Entorno local de desarrollo
+.env.local
+frontend/.env.local

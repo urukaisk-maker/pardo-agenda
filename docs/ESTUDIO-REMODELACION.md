@@ -294,7 +294,20 @@ tus imágenes nuevas. Es el tramo con más impacto visual y el de menor riesgo t
 - Rutas comprobadas una a una: 30 rutas, **0 errores** (las 2 excepciones eran `Notification`
   inexistente en JSDOM, no en navegador).
 
+### ✅ Fase 4 (lote 4) — Temas, Rachas, Progreso, Dashboard y Logros
+- **Sistema de temas real:** `frontend/src/theme.js` con 7 paletas. "Anime Azul" es la de por
+  defecto; los otros 6 temas existentes siguen disponibles y ahora **sí se aplican** (antes solo
+  se guardaba `pardo_theme` y nadie lo leía). Se aplica al arrancar, sin parpadeo de color.
+- Rachas, tarjeta de progreso (html2canvas intacto), Dashboard y Logros por niveles rediseñados.
+- Verificado: 7 tarjetas, cambio a "Verde" aplica `--pardo-azul:#1fa971`, persiste tras recargar.
+
+### ✅ Fase 5 (parcial) — Instalación local
+- `scripts/dev-local.sh` (frontend / backend / docker / stop) y `docs/INSTALACION-LOCAL.md`
+  con guía para Garuda Linux.
+- `frontend/Dockerfile` recibe `REACT_APP_API_URL` como `ARG` y `docker-compose.yml` la pasa:
+  antes el build local se quedaba apuntando a Render. Eliminado el volumen de desarrollo que
+  tapaba el build de la imagen.
+
 ### ⏭️ Siguiente
-- Lote 4: Temas, Rachas, Progreso, Dashboard, Logros avanzados, Asistente.
 - Lote 5: legales (Privacidad/Términos/Cookies), Admin, Diagnóstico, Push, Instalar PWA.
 - Lote 6: pulido (foco, contraste, móvil 375 px, iconos PWA) y Fase 6 de arreglos técnicos.
