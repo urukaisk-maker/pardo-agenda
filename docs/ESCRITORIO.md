@@ -224,6 +224,8 @@ En el workflow, el valor se toma de la variable de repositorio `REACT_APP_API_UR
 | Cambié el frontend y no se ve | `./scripts/desktop-local.sh build` |
 | `cd: ../desktop no existe` | Estás en un commit antiguo: `git pull origin arena/5477f59c-pardo-agenda` |
 | `Electron failed to install correctly` | `./scripts/desktop-local.sh sistema` (inmediato) o `./scripts/desktop-local.sh repair` |
+| Diálogo «Falta el frontend compilado» | `./scripts/desktop-local.sh build` (y mira la ruta que lista el diálogo) |
+| Ventana en blanco | `./scripts/desktop-local.sh info`; la terminal imprime `[pardo] sirviendo: …` |
 | npm 12 bloquea los install scripts | `cd desktop && npm install electron --ignore-scripts && node node_modules/electron/install.js` |
 | Aviso de 77 vulnerabilidades en `npm install` | Vienen de `react-scripts` 5 (dependencias de desarrollo). No afectan al build ni al instalador. |
 

@@ -152,7 +152,13 @@ case "$MODO" in
         echo "Electron pkg: $(electron_version)"
         if electron_ok; then echo "Electron bin: OK"; else echo "Electron bin: FALTA (path.txt o dist/)"; fi
         echo "Sistema:     $(electron_del_sistema 2>/dev/null || echo 'sin electron de pacman')"
-        echo "Frontend:    $([ -f "$RAIZ/frontend/build/index.html" ] && echo 'build presente' || echo 'SIN build')"
+        if [ -f "$RAIZ/frontend/build/index.html" ]; then
+            echo "Frontend:    OK  $RAIZ/frontend/build"
+            echo "             $(ls "$RAIZ/frontend/build/static/js" 2>/dev/null | head -1 | sed 's/^/bundle: /')"
+            echo "             ($(date -r "$RAIZ/frontend/build/index.html" '+%Y-%m-%d %H:%M') · $(du -sh "$RAIZ/frontend/build" 2>/dev/null | cut -f1))"
+        else
+            echo "Frontend:    SIN build -> se compilará al arrancar"
+        fi
         exit 0
         ;;
 esac

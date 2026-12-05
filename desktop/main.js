@@ -29,15 +29,31 @@ const MIME = {
 let ventana = null;
 let servidor = null;
 
-function carpetaFrontend() {
-    if (app.isPackaged) {
-        return path.join(process.resourcesPath, "app-build");
-    }
-    return path.join(__dirname, "..", "frontend", "build");
+function candidatosFrontend() {
+    let empaquetado = null;
+    let desarrollo = null;
+    try {
+        if (process.resourcesPath) empaquetado = path.join(process.resourcesPath, "app-build");
+    } catch (e) { empaquetado = null; }
+    try {
+        desarrollo = path.join(__dirname, "..", "frontend", "build");
+    } catch (e) { desarrollo = null; }
+    // Se prueban los dos: con algunos Electron del sistema (pacman) isPackaged
+    // puede devolver true aunque estemos ejecutando el repo en desarrollo.
+    const orden = app.isPackaged ? [empaquetado, desarrollo] : [desarrollo, empaquetado];
+    return orden.filter(Boolean);
 }
 
-function crearServidorEstatico() {
-    const raiz = carpetaFrontend();
+function carpetaFrontend() {
+    for (const candidato of candidatosFrontend()) {
+        try {
+            if (fs.existsSync(path.join(candidato, "index.html"))) return candidato;
+        } catch (e) { /* candidato inaccesible: siguiente */ }
+    }
+    return null;
+}
+
+function crearServidorEstatico(raiz) {
     return new Promise((resolve, reject) => {
         const server = http.createServer((req, res) => {
             let ruta = "/";
@@ -87,17 +103,21 @@ function crearServidorEstatico() {
 
 async function crearVentana() {
     const raiz = carpetaFrontend();
-    if (!fs.existsSync(path.join(raiz, "index.html"))) {
+    if (!raiz) {
         dialog.showErrorBox(
             "Falta el frontend compilado",
-            "No encuentro frontend/build.\n\nEjecuta antes:\n  cd frontend && npm run build\n  cd ../desktop && npm start"
+            "No encuentro la aplicación compilada.\n\nHe buscado en:\n  " +
+            candidatosFrontend().join("\n  ") +
+            "\n\nDesde la raíz del repositorio ejecuta:\n  ./scripts/desktop-local.sh build"
         );
         app.quit();
         return;
     }
 
-    servidor = await crearServidorEstatico();
+    console.log("[pardo] sirviendo:", raiz);
+    servidor = await crearServidorEstatico(raiz);
     const { port } = servidor.address();
+    console.log("[pardo] http://127.0.0.1:" + port + "/");
 
     ventana = new BrowserWindow({
         width: 1380,
@@ -120,6 +140,13 @@ async function crearVentana() {
 
     ventana.once("ready-to-show", () => ventana.show());
     ventana.loadURL(`http://127.0.0.1:${port}/`);
+
+    ventana.webContents.on("did-fail-load", (_e, codigo, descripcion, url) => {
+        dialog.showErrorBox(
+            "No se pudo cargar la aplicación",
+            `${descripcion} (código ${codigo})\n${url}`
+        );
+    });
 
     // Enlaces externos → navegador del sistema
     ventana.webContents.setWindowOpenHandler(({ url }) => {
