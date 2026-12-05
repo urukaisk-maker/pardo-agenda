@@ -1,8 +1,16 @@
 import React from "react";
 import { TEMAS, obtenerTema, temaGuardado, guardarTema } from "../theme";
+import { fondoAnimadoActivo, guardarFondoAnimado } from "../utils/fondo";
 
 function Temas() {
     const [theme, setTheme] = React.useState(() => temaGuardado());
+    const [fondo, setFondo] = React.useState(() => fondoAnimadoActivo());
+
+    const alternarFondo = () => {
+        const nuevo = !fondo;
+        guardarFondoAnimado(nuevo);
+        setFondo(nuevo);
+    };
 
     const selectTheme = (id) => {
         guardarTema(id);
@@ -43,6 +51,22 @@ function Temas() {
             <p className="page__sub" style={{ marginTop: "18px" }}>
                 Tema actual: <strong>{obtenerTema(theme).nombre}</strong>
             </p>
+
+            <section className="panel" style={{ marginTop: "18px" }}>
+                <h3 className="panel__title">🌸 Fondo animado</h3>
+                <p className="page__sub">
+                    Pétalos de sakura, estrellas y aurora azul en movimiento detrás de la agenda.
+                    Si notas el equipo lento (o prefieres quietud), apágalo: todo lo demás sigue igual.
+                </p>
+                <button
+                    type="button"
+                    className={"btn " + (fondo ? "btn--primary" : "btn--soft")}
+                    onClick={alternarFondo}
+                    aria-pressed={fondo}
+                >
+                    {fondo ? "🌸 Activado · pulsar para apagar" : "🌙 Desactivado · pulsar para encender"}
+                </button>
+            </section>
         </div>
     );
 }

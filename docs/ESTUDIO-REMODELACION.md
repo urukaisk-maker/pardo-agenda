@@ -336,7 +336,31 @@ tus imágenes nuevas. Es el tramo con más impacto visual y el de menor riesgo t
   Sí están validados: sintaxis de `main.js`/`preload.js`, `package.json` de electron-builder,
   el servidor estático (lógica) y el workflow de CI.
 
+### ✅ Fondo animado de anime
+- `frontend/src/components/FondoAnime.jsx` + §12.b de `theme-anime.css`.
+- Ocho capas sólo CSS (cielo, aurora, estrellas, luna, estrella fugaz, pétalos de sakura,
+  chispas y viñeta). Animaciones exclusivamente de `transform`/`opacity`.
+- Montado en el shell y en las pantallas de acceso: los pétalos caen también sobre la
+  ilustración de portada.
+- Se pausa con la pestaña oculta, se desactiva con `prefers-reduced-motion` y tiene
+  **interruptor propio en Temas** (`pardo_fondo_animado`), por si el equipo es modesto.
+- En modo claro baja a 60 % de opacidad y la viñeta pasa a azul suave.
+
+### ✅ Fase 4 (lote 6) — Admin, Diagnóstico, Asistente e Instalar app
+- **Diagnóstico**: comprobación real (modo escritorio/navegador, conexión, claves guardadas,
+  permiso de notificaciones, service worker, plataforma) y mapa de las 29 secciones.
+  Antes enlazaba `/buscador`, una ruta que no existía.
+- **Asistente**: 16 sugerencias con contexto real (diario, hábitos, notas, XP), sin llamadas
+  de red. Antes barajaba mutando el array original y sólo mostraba texto plano.
+- **Administración**: métricas y tabla de usuarios con el tema nuevo; en invitado/escritorio
+  explica la situación en vez de dejar la pantalla vacía. Corregido además el bug de
+  `process.env.REACT_APP_API_URL || "https://…" + "/api/admin/users"` (la ruta se concatenaba
+  sólo al valor por defecto).
+- **Instalar app** (`/instalar`, nuevo en el sidebar): detecta `beforeinstallprompt`, modo
+  `standalone`, iOS y app de escritorio; instrucciones por sistema y resumen de los
+  instaladores nativos. Sustituye al botón incrustado en la portada (código duplicado).
+
 ### ⏭️ Siguiente
-- Lote 6: Admin, Diagnóstico, Asistente e Instalar PWA con el tema nuevo.
 - Pulido: foco accesible, contraste, revisión a 375 px, capturas para el README.
 - Fase 6 de arreglos técnicos (ver §5) uno por commit.
+- PR de la rama contra `main`.

@@ -16,7 +16,9 @@ import Terminos from "./components/Terminos";
 import LogrosAvanzados from "./components/LogrosAvanzados";
 import Temas from "./components/Temas";
 import Asistente from "./components/Asistente";
+import InstalarApp from "./components/InstalarApp";
 import Navigation from "./components/Navigation";
+import FondoAnime from "./components/FondoAnime";
 import { permisoNotificaciones, pedirPermisoNotificaciones, mostrarNotificacion } from "./utils/notificaciones";
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from "react-router-dom";
 
@@ -106,6 +108,7 @@ function Login() {
     const submit = async (e) => { e.preventDefault(); const r = await login(email, password); if (r.success) navigate("/"); else setError(r.error); };
     return (
         <div className="auth-screen auth-screen--login">
+            <FondoAnime />
             <div className="auth-bg" aria-hidden="true" />
             <div className="auth-veil" aria-hidden="true" />
             <div className="petals" aria-hidden="true">
@@ -168,6 +171,7 @@ function Register() {
     const submit = async (e) => { e.preventDefault(); const r = await register(username, email, password); if (r.success) navigate("/"); else setError(r.error); };
     return (
         <div className="auth-screen auth-screen--registro">
+            <FondoAnime />
             <div className="auth-bg" aria-hidden="true" />
             <div className="auth-veil" aria-hidden="true" />
             <div className="petals" aria-hidden="true">
@@ -224,26 +228,6 @@ function Footer() {
                 </div>
             )}
         </footer>
-    );
-}
-
-// ============ INSTALL PWA ============
-function InstallPWA() {
-    const [isInstalled, setIsInstalled] = React.useState(() => localStorage.getItem("pardo_installed") === "true");
-    const [showInstructions, setShowInstructions] = React.useState(false);
-    if (isInstalled) return null;
-    return (
-        <div style={{ marginTop: "20px", display: "inline-block" }}>
-            <button onClick={() => setShowInstructions(!showInstructions)} style={{ padding: "15px 30px", background: "linear-gradient(135deg, #667eea, #764ba2)", color: "#fff", border: "none", borderRadius: "25px", cursor: "pointer", fontWeight: "bold", fontSize: "15px" }}>📱 Instalar App</button>
-            {showInstructions && (
-                <div style={{ marginTop: "10px", background: "#fff", padding: "15px", borderRadius: "10px", textAlign: "left", fontSize: "12px" }}>
-                    <p><strong>Android:</strong> Menú ⋮ → "Instalar aplicación"</p>
-                    <p><strong>iPhone:</strong> Compartir → "Añadir a pantalla de inicio"</p>
-                    <p><strong>Desktop:</strong> Icono ⊕ en barra de direcciones</p>
-                    <button onClick={() => { setIsInstalled(true); localStorage.setItem("pardo_installed", "true"); }} style={{ marginTop: "8px", padding: "8px 15px", background: "#4CAF50", color: "#fff", border: "none", borderRadius: "15px", cursor: "pointer", fontSize: "12px" }}>✅ Ya la he instalado</button>
-                </div>
-            )}
-        </div>
     );
 }
 
@@ -386,7 +370,7 @@ function Home({ user, darkMode }) {
             </div>
             <ActivityHeatmap darkMode={darkMode} />
             <Link to="/progreso" className="btn btn--primary home__cta">📸 Ir a mi Progreso</Link>
-            <InstallPWA />
+            <Link to="/instalar" className="btn btn--soft home__cta">⬇️ Instalar la app</Link>
         </div>
     );
 }
@@ -914,6 +898,7 @@ function MainApp({ user, logout }) {
     ];
     return (
         <div className={"app-shell" + (darkMode ? " app-shell--dark" : "")}>
+            <FondoAnime />
             <SplashScreen />
             <Navigation user={user} logout={logout} darkMode={darkMode} setDarkMode={setDarkMode} />
             <div className="app-main">
@@ -945,6 +930,7 @@ function MainApp({ user, logout }) {
                     <Route path="/terminos" element={<Terminos darkMode={darkMode} />} />
                     <Route path="/temas" element={<Temas darkMode={darkMode} />} />
                     <Route path="/asistente" element={<Asistente darkMode={darkMode} />} />
+                    <Route path="/instalar" element={<InstalarApp />} />
                     <Route path="/recuperar" element={<RecuperarPassword darkMode={darkMode} />} />
                     <Route path="/dashboard" element={<DashboardAvanzado darkMode={darkMode} />} />
                     <Route path="/rachas" element={<Rachas darkMode={darkMode} />} />

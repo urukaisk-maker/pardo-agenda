@@ -3142,6 +3142,578 @@ a {
     }
 }
 
+/* ------------------------------------------- 12.b FONDO ANIMADO DE ANIME */
+/* Todas las capas animan sólo transform/opacity (barato para la GPU).
+   El fondo va fijo detrás del contenido: .app-main y .footer suben de capa. */
+.app-shell {
+    position: relative;
+    isolation: isolate;
+}
+
+.fondo-anime {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    contain: layout paint;
+}
+
+.app-main,
+.footer,
+.topbar {
+    position: relative;
+    z-index: 1;
+}
+
+.fondo-anime--pausa *,
+.fondo-anime--pausa *::before,
+.fondo-anime--pausa *::after {
+    animation-play-state: paused !important;
+}
+
+/* --- 1. cielo ------------------------------------------------------------ */
+.fa__cielo {
+    position: absolute;
+    inset: -12%;
+    background:
+        radial-gradient(1200px 640px at 16% -12%, rgba(47, 123, 255, 0.42), transparent 62%),
+        radial-gradient(900px 560px at 86% 8%, rgba(53, 230, 255, 0.22), transparent 60%),
+        radial-gradient(1000px 620px at 50% 112%, rgba(255, 122, 184, 0.20), transparent 66%);
+    animation: fa-cielo 38s ease-in-out infinite alternate;
+}
+
+@keyframes fa-cielo {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to   { transform: translate3d(2%, 1.5%, 0) scale(1.08); }
+}
+
+/* --- 2. aurora ----------------------------------------------------------- */
+.fa__aurora {
+    position: absolute;
+    inset: 0;
+}
+
+.fa__blob {
+    position: absolute;
+    width: 46vw;
+    height: 46vw;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.5;
+    mix-blend-mode: screen;
+    will-change: transform;
+}
+
+.fa__blob--1 {
+    top: -14%;
+    left: -6%;
+    background: radial-gradient(circle, rgba(47, 123, 255, 0.85), transparent 70%);
+    animation: fa-flotar-a 26s ease-in-out infinite alternate;
+}
+
+.fa__blob--2 {
+    top: 4%;
+    right: -12%;
+    width: 40vw;
+    height: 40vw;
+    background: radial-gradient(circle, rgba(53, 230, 255, 0.55), transparent 70%);
+    animation: fa-flotar-b 34s ease-in-out infinite alternate;
+    animation-delay: -8s;
+}
+
+.fa__blob--3 {
+    bottom: -20%;
+    left: 20%;
+    width: 52vw;
+    height: 52vw;
+    background: radial-gradient(circle, rgba(255, 122, 184, 0.42), transparent 70%);
+    animation: fa-flotar-c 30s ease-in-out infinite alternate;
+    animation-delay: -14s;
+}
+
+@keyframes fa-flotar-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(9vw, 6vh, 0) scale(1.16); }
+}
+
+@keyframes fa-flotar-b {
+    from { transform: translate3d(0, 0, 0) scale(1.08); }
+    to   { transform: translate3d(-8vw, 9vh, 0) scale(0.94); }
+}
+
+@keyframes fa-flotar-c {
+    from { transform: translate3d(0, 0, 0) scale(0.96); }
+    to   { transform: translate3d(-6vw, -7vh, 0) scale(1.12); }
+}
+
+/* --- 3. estrellas -------------------------------------------------------- */
+.fa__estrellas {
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat;
+    opacity: 0.85;
+}
+
+.fa__estrellas--a {
+    background-image:
+        radial-gradient(1.4px 1.4px at 30px 40px, #ffffff, transparent),
+        radial-gradient(1px 1px at 120px 96px, #cfe6ff, transparent),
+        radial-gradient(1.6px 1.6px at 198px 58px, #ffffff, transparent),
+        radial-gradient(1px 1px at 76px 180px, #9fd8ff, transparent),
+        radial-gradient(1.2px 1.2px at 232px 210px, #ffffff, transparent),
+        radial-gradient(1px 1px at 164px 150px, #eaf6ff, transparent);
+    background-size: 260px 260px;
+    animation: fa-parpadeo 9s ease-in-out infinite alternate;
+}
+
+.fa__estrellas--b {
+    background-image:
+        radial-gradient(2px 2px at 60px 90px, #ffffff, transparent),
+        radial-gradient(1.4px 1.4px at 300px 40px, #bfe3ff, transparent),
+        radial-gradient(1.6px 1.6px at 210px 300px, #ffffff, transparent),
+        radial-gradient(1.2px 1.2px at 380px 250px, #8fd0ff, transparent);
+    background-size: 420px 420px;
+    opacity: 0.6;
+    animation: fa-parpadeo 13s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes fa-parpadeo {
+    from { opacity: 0.45; }
+    to   { opacity: 0.95; }
+}
+
+/* --- 4. luna ------------------------------------------------------------- */
+.fa__luna {
+    position: absolute;
+    top: 7%;
+    right: 9%;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #ffffff, #dceeff 46%, rgba(159, 182, 214, 0.55) 70%, transparent 73%);
+    box-shadow:
+        0 0 70px 26px rgba(95, 184, 255, 0.30),
+        0 0 160px 60px rgba(47, 123, 255, 0.16);
+    opacity: 0.85;
+    animation: fa-luna 24s ease-in-out infinite alternate;
+}
+
+@keyframes fa-luna {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(-14px, 10px, 0) scale(1.05); }
+}
+
+/* --- 5. estrella fugaz --------------------------------------------------- */
+.fa__fugaz {
+    position: absolute;
+    top: 14%;
+    left: -12%;
+    width: 160px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), #ffffff);
+    filter: drop-shadow(0 0 6px rgba(95, 184, 255, 0.9));
+    opacity: 0;
+    animation: fa-fugaz 17s linear infinite;
+    animation-delay: 4s;
+}
+
+@keyframes fa-fugaz {
+    0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(18deg); }
+    3%   { opacity: 1; }
+    9%   { opacity: 1; transform: translate3d(62vw, 22vh, 0) rotate(18deg); }
+    13%  { opacity: 0; transform: translate3d(92vw, 33vh, 0) rotate(18deg); }
+    100% { opacity: 0; transform: translate3d(92vw, 33vh, 0) rotate(18deg); }
+}
+
+/* --- 6. pétalos de sakura ------------------------------------------------ */
+.fa__petalos,
+.fa__chispas {
+    position: absolute;
+    inset: 0;
+}
+
+.fa__petalo {
+    position: absolute;
+    top: -10vh;
+    width: 11px;
+    height: 14px;
+    border-radius: 62% 6% 62% 6% / 70% 10% 70% 10%;
+    background: linear-gradient(135deg, #ffe3f1, #ff9ecb 55%, #ff7ab8);
+    box-shadow: 0 0 6px rgba(255, 122, 184, 0.35);
+    opacity: 0;
+    will-change: transform;
+    animation: fa-petalo var(--d, 18s) linear infinite;
+    animation-delay: var(--ret, 0s);
+}
+
+@keyframes fa-petalo {
+    0% {
+        transform: translate3d(0, -10vh, 0) rotate(var(--giro, 0deg)) scale(var(--s, 1));
+        opacity: 0;
+    }
+    10% { opacity: var(--o, 0.7); }
+    50% {
+        transform: translate3d(var(--dx, 40px), 52vh, 0) rotate(calc(var(--giro, 0deg) + 180deg)) scale(var(--s, 1));
+        opacity: var(--o, 0.7);
+    }
+    88% { opacity: var(--o, 0.7); }
+    100% {
+        transform: translate3d(calc(var(--dx, 40px) * 2), 108vh, 0) rotate(calc(var(--giro, 0deg) + 360deg)) scale(var(--s, 1));
+        opacity: 0;
+    }
+}
+
+/* --- 7. chispas que suben ------------------------------------------------ */
+.fa__chispa {
+    position: absolute;
+    bottom: -6vh;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff, rgba(95, 184, 255, 0.85) 45%, transparent 70%);
+    opacity: 0;
+    will-change: transform;
+    animation: fa-chispa var(--d, 16s) linear infinite;
+    animation-delay: var(--ret, 0s);
+}
+
+@keyframes fa-chispa {
+    0%   { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+    18%  { opacity: 0.9; }
+    85%  { opacity: 0.5; }
+    100% { transform: translate3d(var(--dx, 30px), -78vh, 0) scale(1); opacity: 0; }
+}
+
+/* --- 8. viñeta ----------------------------------------------------------- */
+.fa__vineta {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 90% at 50% 40%, transparent 52%, rgba(2, 5, 14, 0.55) 100%);
+    opacity: 0.85;
+}
+
+/* Modo claro: el mismo paisaje, mucho más tenue para no cansar la vista */
+.app-shell:not(.app-shell--dark) .fondo-anime {
+    opacity: 0.6;
+}
+
+.app-shell:not(.app-shell--dark) .fa__luna {
+    opacity: 0.35;
+}
+
+.app-shell:not(.app-shell--dark) .fa__estrellas {
+    opacity: 0.35;
+}
+
+.app-shell:not(.app-shell--dark) .fa__vineta {
+    background: radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(47, 123, 255, 0.16) 100%);
+    opacity: 1;
+}
+
+@media (max-width: 900px) {
+    .fa__blob--2 {
+        width: 62vw;
+        height: 62vw;
+    }
+
+    .fa__luna {
+        top: 4%;
+        right: 7%;
+        width: 68px;
+        height: 68px;
+    }
+}
+
+@media (max-width: 700px) {
+    .fa__blob--3,
+    .fa__petalo:nth-child(n+10),
+    .fa__chispa:nth-child(n+8),
+    .fa__fugaz {
+        display: none;
+    }
+
+    .fa__aurora {
+        opacity: 0.7;
+    }
+}
+
+/* --------------------------------------- 12.c LOTE 6 · PÁGINAS NUEVAS */
+.panel__title {
+    margin: 0 0 8px;
+    font-family: var(--fuente-display);
+    font-size: 17px;
+    letter-spacing: 0.01em;
+    color: inherit;
+}
+
+.btn--sm {
+    padding: 7px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+}
+
+.aviso {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.aviso--error {
+    background: rgba(255, 92, 122, 0.12);
+    border: 1px solid rgba(255, 92, 122, 0.38);
+    color: #b3233f;
+}
+
+.app-shell--dark .aviso--error {
+    color: #ffb3c1;
+}
+
+/* --- diagnóstico --------------------------------------------------------- */
+.diag-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.diag-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(47, 123, 255, 0.06);
+    border: 1px solid rgba(47, 123, 255, 0.14);
+    font-size: 13px;
+}
+
+.diag-row__label {
+    color: #4a5b7a;
+    font-weight: 600;
+}
+
+.diag-row__value {
+    text-align: right;
+}
+
+.app-shell--dark .diag-row {
+    background: rgba(53, 230, 255, 0.06);
+    border-color: var(--pardo-linea);
+}
+
+.app-shell--dark .diag-row__label {
+    color: var(--pardo-niebla);
+}
+
+.app-shell--dark .diag-row__value {
+    color: #eaf6ff;
+}
+
+/* --- asistente ----------------------------------------------------------- */
+.contexto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.contexto__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(47, 123, 255, 0.1);
+    border: 1px solid rgba(47, 123, 255, 0.2);
+    color: #1b3a6b;
+}
+
+.app-shell--dark .contexto__chip {
+    background: rgba(53, 230, 255, 0.1);
+    border-color: var(--pardo-linea);
+    color: #d8ecff;
+}
+
+.sug-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.sug {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 13px 15px;
+    border-radius: 14px;
+    background: rgba(47, 123, 255, 0.06);
+    border: 1px solid rgba(47, 123, 255, 0.14);
+    border-left: 3px solid var(--pardo-cian);
+}
+
+.sug__icon {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.sug__texto {
+    font-size: 14px;
+}
+
+.app-shell--dark .sug {
+    background: rgba(9, 18, 40, 0.6);
+    border-color: var(--pardo-linea);
+    border-left-color: var(--pardo-cian);
+}
+
+/* --- instalar app -------------------------------------------------------- */
+.inst-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.inst-card {
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(47, 123, 255, 0.16);
+    background: rgba(255, 255, 255, 0.78);
+}
+
+.inst-card.is-destacada {
+    border-color: var(--pardo-cian);
+    box-shadow: 0 0 0 1px rgba(53, 230, 255, 0.35), 0 22px 40px -32px rgba(47, 123, 255, 0.9);
+}
+
+.inst-card__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.inst-card__icon {
+    font-size: 22px;
+}
+
+.inst-card__name {
+    margin: 0;
+    font-size: 15px;
+}
+
+.inst-card__pasos {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+.app-shell--dark .inst-card {
+    background: rgba(9, 18, 40, 0.62);
+    border-color: var(--pardo-linea);
+}
+
+/* --- administración ------------------------------------------------------ */
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+}
+
+.admin-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 14px 10px;
+    border-radius: 14px;
+    background: linear-gradient(150deg, rgba(47, 123, 255, 0.14), rgba(53, 230, 255, 0.08));
+    border: 1px solid rgba(47, 123, 255, 0.2);
+}
+
+.admin-stat__icon {
+    font-size: 18px;
+}
+
+.admin-stat__num {
+    font-family: var(--fuente-display);
+    font-size: 22px;
+}
+
+.admin-stat__label {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #4a5b7a;
+}
+
+.app-shell--dark .admin-stat {
+    background: linear-gradient(150deg, rgba(47, 123, 255, 0.22), rgba(16, 31, 77, 0.6));
+    border-color: var(--pardo-linea);
+}
+
+.app-shell--dark .admin-stat__label {
+    color: var(--pardo-niebla);
+}
+
+.admin-tabla {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.admin-tabla__fila {
+    display: grid;
+    grid-template-columns: 1.1fr 1.6fr 0.8fr;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(47, 123, 255, 0.05);
+}
+
+.admin-tabla__fila--head {
+    background: transparent;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #4a5b7a;
+}
+
+.app-shell--dark .admin-tabla__fila {
+    background: rgba(9, 18, 40, 0.55);
+}
+
+.app-shell--dark .admin-tabla__fila--head {
+    background: transparent;
+    color: var(--pardo-niebla);
+}
+
+@media (max-width: 640px) {
+    .admin-tabla__fila {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .diag-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .diag-row__value {
+        text-align: left;
+    }
+}
+
 /* ------------------------------------------------ 13. MOVIMIENTO REDUCIDO */
 @media (prefers-reduced-motion: reduce) {
     *,

@@ -76,6 +76,7 @@ const CATEGORIAS = [
       { path: "/exportar", icon: "📤", name: "Exportar datos" },
       { path: "/notificaciones", icon: "🔔", name: "Notificaciones" },
       { path: "/notificaciones-push", icon: "📲", name: "Push" },
+      { path: "/instalar", icon: "⬇️", name: "Instalar app" },
       { path: "/diagnostico", icon: "🧭", name: "Diagnóstico" },
       { path: "/admin", icon: "🛡️", name: "Administración" },
       { path: "/privacidad", icon: "🔒", name: "Privacidad" },
