@@ -4,8 +4,8 @@
   "description": "Tu mascota virtual te ayuda a organizarte",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#667eea",
-  "theme_color": "#667eea",
+  "background_color": "#04070f",
+  "theme_color": "#04070f",
   "icons": [
     {
       "src": "/icons/icon.svg",

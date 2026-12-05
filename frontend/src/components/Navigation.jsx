@@ -48,7 +48,7 @@ const categories = [
   }
 ];
 
-function Navigation({ user, logout, darkMode }) {
+function Navigation({ user, logout }) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState(null);
@@ -174,44 +174,33 @@ function Navigation({ user, logout, darkMode }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const textColor = darkMode ? "#fff" : "#333";
-  const bgColor = darkMode ? "#111" : "#fff";
-  const itemBg = darkMode ? "#333" : "#f8f9fa";
-
   return (
-    <nav style={{ background: bgColor, padding: "10px 15px", boxShadow: "0 2px 4px rgba(0,0,0,0.1)", position: "sticky", top: 0, zIndex: 500 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", maxWidth: "1200px", margin: "0 auto" }}>
-        <Link to="/" style={{ fontSize: "20px", fontWeight: "bold", color: "#667eea", textDecoration: "none" }}>🐕 Pardo</Link>
+    <nav className="nav">
+      <div className="nav__inner">
+        <Link to="/" className="nav__brand">🐕 Pardo</Link>
 
-        <div ref={searchInputRef} style={{ position: "relative", flex: 1, maxWidth: "300px", margin: "0 10px" }}>
+        <div ref={searchInputRef} className="nav__search">
           <input
             ref={searchInputRef}
             type="text"
             placeholder="🔍 Buscar... (Ctrl+K)"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            style={{ width: "100%", padding: "8px 12px", borderRadius: "20px", border: `1px solid ${darkMode ? "#555" : "#ddd"}`, background: darkMode ? "#222" : "#fff", color: textColor, fontSize: "13px" }}
+            className="nav__input"
+            aria-label="Buscar sección"
           />
           {showSearch && searchResults.length > 0 && (
-            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, background: bgColor, borderRadius: "10px", boxShadow: "0 4px 12px rgba(0,0,0,0.3)", zIndex: 600, maxHeight: "300px", overflowY: "auto", marginTop: "5px" }}>
+            <div className="nav__results" role="listbox">
               {searchResults.map((section, index) => (
                 <Link
                   key={section.path}
                   to={section.path}
                   onClick={() => { setSearchTerm(""); setShowSearch(false); setMenuOpen(false); }}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    padding: "10px 15px",
-                    textDecoration: "none",
-                    color: index === selectedIndex ? "#fff" : textColor,
-                    background: index === selectedIndex ? "#667eea" : "transparent",
-                    fontSize: "13px",
-                    borderBottom: index < searchResults.length - 1 ? `1px solid ${darkMode ? "#444" : "#f0f0f0"}` : "none"
-                  }}
+                  className={"nav__result" + (index === selectedIndex ? " is-active" : "")}
+                  role="option"
+                  aria-selected={index === selectedIndex}
                 >
-                  <span>{section.icon}</span>
+                  <span aria-hidden="true">{section.icon}</span>
                   {section.name}
                 </Link>
               ))}
@@ -220,16 +209,20 @@ function Navigation({ user, logout, darkMode }) {
         </div>
 
         {!isMobile && (
-          <div style={{ display: "flex", gap: "5px", flexWrap: "wrap", flex: 1, justifyContent: "center" }}>
+          <div className="nav__cats">
             {categories.map(cat => (
-              <div key={cat.name} style={{ position: "relative" }}>
-                <button onClick={() => setOpenCategory(openCategory === cat.name ? null : cat.name)} style={{ padding: "7px 12px", borderRadius: "20px", border: "none", background: itemBg, color: textColor, cursor: "pointer", fontSize: "12px" }}>
+              <div key={cat.name} className="nav__cat-wrap">
+                <button
+                  onClick={() => setOpenCategory(openCategory === cat.name ? null : cat.name)}
+                  className="nav__cat"
+                  aria-expanded={openCategory === cat.name}
+                >
                   {cat.icon} {cat.name} ▾
                 </button>
                 {openCategory === cat.name && (
-                  <div style={{ position: "absolute", top: "100%", left: 0, background: bgColor, borderRadius: "10px", boxShadow: "0 4px 8px rgba(0,0,0,0.2)", padding: "5px", minWidth: "150px", zIndex: 600 }}>
+                  <div className="nav__dropdown">
                     {cat.items.map(item => (
-                      <Link key={item.path} to={item.path} onClick={() => setOpenCategory(null)} style={{ display: "block", padding: "8px 12px", borderRadius: "8px", textDecoration: "none", color: textColor, fontSize: "12px", whiteSpace: "nowrap" }}>
+                      <Link key={item.path} to={item.path} onClick={() => setOpenCategory(null)} className="nav__dropdown-link">
                         {item.icon} {item.name}
                       </Link>
                     ))}
@@ -240,29 +233,45 @@ function Navigation({ user, logout, darkMode }) {
           </div>
         )}
 
-        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <div className="nav__actions">
           {isMobile ? (
-            <button onClick={() => setMenuOpen(!menuOpen)} style={{ fontSize: "26px", background: "none", border: "none", cursor: "pointer", color: textColor }}>{menuOpen ? "✕" : "☰"}</button>
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="nav__burger"
+              aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? "✕" : "☰"}
+            </button>
           ) : (
-            <span style={{ fontSize: "12px", color: textColor }}>👤 {user?.username}</span>
+            <span className="nav__user">👤 {user?.username}</span>
           )}
-          {!isMobile && <button onClick={logout} style={{ padding: "5px 10px", background: "#f44336", color: "#fff", border: "none", borderRadius: "15px", cursor: "pointer", fontSize: "11px" }}>Salir</button>}
+          {!isMobile && <button onClick={logout} className="nav__logout">Salir</button>}
         </div>
       </div>
 
       {isMobile && menuOpen && (
-        <div style={{ marginTop: "10px", background: bgColor, borderRadius: "10px", padding: "10px", maxHeight: "70vh", overflowY: "auto" }}>
-          <Link to="/" onClick={() => setMenuOpen(false)} style={{ display: "block", padding: "12px 15px", borderRadius: "8px", textDecoration: "none", color: textColor, background: itemBg, fontSize: "15px", fontWeight: "bold", marginBottom: "5px" }}>🏠 Inicio</Link>
+        <div className="nav__mobile">
+          <Link to="/" onClick={() => setMenuOpen(false)} className="nav__mobile-home">🏠 Inicio</Link>
           {categories.map(cat => (
-            <div key={cat.name} style={{ marginBottom: "5px" }}>
-              <button onClick={() => setOpenCategory(openCategory === cat.name ? null : cat.name)} style={{ width: "100%", padding: "12px 15px", borderRadius: "8px", border: "none", background: itemBg, color: textColor, cursor: "pointer", fontSize: "15px", fontWeight: "bold", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div key={cat.name}>
+              <button
+                onClick={() => setOpenCategory(openCategory === cat.name ? null : cat.name)}
+                className="nav__mobile-cat"
+                aria-expanded={openCategory === cat.name}
+              >
                 <span>{cat.icon} {cat.name}</span>
-                <span>{openCategory === cat.name ? "▴" : "▾"}</span>
+                <span aria-hidden="true">{openCategory === cat.name ? "▴" : "▾"}</span>
               </button>
               {openCategory === cat.name && (
-                <div style={{ paddingLeft: "15px", marginTop: "3px" }}>
+                <div className="nav__mobile-sub">
                   {cat.items.map(item => (
-                    <Link key={item.path} to={item.path} onClick={() => { setMenuOpen(false); setOpenCategory(null); }} style={{ display: "block", padding: "10px 15px", borderRadius: "8px", textDecoration: "none", color: textColor, background: darkMode ? "#222" : "#fff", fontSize: "13px", marginBottom: "2px" }}>
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      onClick={() => { setMenuOpen(false); setOpenCategory(null); }}
+                      className="nav__mobile-link"
+                    >
                       {item.icon} {item.name}
                     </Link>
                   ))}
@@ -270,9 +279,9 @@ function Navigation({ user, logout, darkMode }) {
               )}
             </div>
           ))}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 15px", borderTop: "1px solid #ddd", marginTop: "5px" }}>
-            <span style={{ fontSize: "13px", color: textColor }}>👤 {user?.username}</span>
-            <button onClick={logout} style={{ padding: "6px 12px", background: "#f44336", color: "#fff", border: "none", borderRadius: "15px", cursor: "pointer", fontSize: "11px" }}>Salir</button>
+          <div className="nav__mobile-footer">
+            <span>👤 {user?.username}</span>
+            <button onClick={logout} className="nav__logout">Salir</button>
           </div>
         </div>
       )}

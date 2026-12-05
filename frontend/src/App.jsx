@@ -30,10 +30,13 @@ function SplashScreen() {
     }, []);
     if (!show) return null;
     return (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "linear-gradient(135deg, #667eea, #764ba2)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 5000, animation: "fadeOut 0.5s 1.5s forwards" }}>
-            <div style={{ fontSize: "100px", animation: "bounce 1s infinite" }}>🐕</div>
-            <h1 style={{ color: "#fff", fontSize: "28px", marginTop: "20px" }}>Pardo Agenda</h1>
-            <p style={{ color: "rgba(255,255,255,0.8)", fontSize: "14px" }}>Tu mascota virtual</p>
+        <div className="splash" role="status" aria-live="polite">
+            <div className="splash__bg" aria-hidden="true" />
+            <div className="splash__veil" aria-hidden="true" />
+            <div className="splash__logo" aria-hidden="true">🐕</div>
+            <h1 className="splash__title">Pardo Agenda</h1>
+            <p className="splash__sub">Tu mascota virtual</p>
+            <div className="splash__bar" aria-hidden="true"><span /></div>
         </div>
     );
 }
@@ -97,19 +100,43 @@ function Login() {
     const [error, setError] = React.useState("");
     const submit = async (e) => { e.preventDefault(); const r = await login(email, password); if (r.success) navigate("/"); else setError(r.error); };
     return (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", background: "linear-gradient(135deg, #667eea, #764ba2)", padding: "20px" }}>
-            <div style={{ background: "#fff", padding: "35px", borderRadius: "20px", maxWidth: "360px", width: "100%" }}>
-                <h1 style={{ textAlign: "center" }}>🐕 Pardo Agenda</h1>
-                {error && <p style={{ color: "red", textAlign: "center" }}>{error}</p>}
-                <form onSubmit={submit}>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" required style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                    <button type="submit" style={{ width: "100%", padding: "12px", background: "#667eea", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}>Entrar</button>
-                </form>
-                <p style={{ textAlign: "center", marginTop: "15px" }}>
-                    <Link to="/registro" style={{ color: "#667eea" }}>Registrarse</Link> · <Link to="/recuperar" style={{ color: "#667eea" }}>¿Olvidaste tu contraseña?</Link>
-                </p>
-                <button onClick={loginAsGuest} style={{ width: "100%", padding: "14px", background: "#ff6b00", color: "#fff", border: "none", borderRadius: "8px", fontSize: "16px", fontWeight: "bold", marginTop: "15px", cursor: "pointer" }}>👤 Probar como invitado</button>
+        <div className="auth-screen auth-screen--login">
+            <div className="auth-bg" aria-hidden="true" />
+            <div className="auth-veil" aria-hidden="true" />
+            <div className="petals" aria-hidden="true">
+                {Array.from({ length: 8 }).map((_, i) => <span key={i} className="petal" />)}
+            </div>
+            <div className="auth-layout">
+                <section className="auth-hero">
+                    <p className="auth-eyebrow">◆ Productividad con mascota</p>
+                    <h1 className="auth-hero__title">Pardo <span>Agenda</span></h1>
+                    <p className="auth-hero__text">Tu calendario, tus hábitos y tu diario en un mismo lugar, con un shiba que te acompaña cada día.</p>
+                    <ul className="auth-features">
+                        <li>📅 Calendario</li>
+                        <li>🔥 Rachas</li>
+                        <li>🏆 Logros</li>
+                        <li>📔 Diario</li>
+                    </ul>
+                </section>
+                <div className="auth-card">
+                    <div className="auth-brand">
+                        <span className="auth-logo" aria-hidden="true">🐕</span>
+                        <h2 className="auth-title">Entrar<small>Pardo Agenda</small></h2>
+                    </div>
+                    {error && <p className="auth-error" role="alert">{error}</p>}
+                    <form onSubmit={submit} className="auth-form">
+                        <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" required />
+                        <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" autoComplete="current-password" required />
+                        <button type="submit" className="btn btn--primary auth-submit">Entrar</button>
+                    </form>
+                    <p className="auth-links">
+                        <Link to="/registro">Registrarse</Link>
+                        <span aria-hidden="true">·</span>
+                        <Link to="/recuperar">¿Olvidaste tu contraseña?</Link>
+                    </p>
+                    <button onClick={loginAsGuest} className="btn btn--ghost auth-guest">👤 Probar como invitado</button>
+                    <p className="auth-note">Al continuar aceptas los términos de uso y la política de privacidad.</p>
+                </div>
             </div>
         </div>
     );
@@ -123,7 +150,7 @@ function InvitadoRedirect() {
         loginAsGuest();
         navigate("/");
     }, []);
-    return <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>🐕 Entrando como invitado...</div>;
+    return <div className="loading-screen"><span className="loading-mascot" aria-hidden="true">🐕</span> Entrando como invitado...</div>;
 }
 
 function Register() {
@@ -135,17 +162,33 @@ function Register() {
     const [error, setError] = React.useState("");
     const submit = async (e) => { e.preventDefault(); const r = await register(username, email, password); if (r.success) navigate("/"); else setError(r.error); };
     return (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", background: "linear-gradient(135deg, #667eea, #764ba2)", padding: "20px" }}>
-            <div style={{ background: "#fff", padding: "35px", borderRadius: "20px", maxWidth: "360px", width: "100%" }}>
-                <h1 style={{ textAlign: "center" }}>📝 Registro</h1>
-                {error && <p style={{ color: "red", textAlign: "center" }}>{error}</p>}
-                <form onSubmit={submit}>
-                    <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Usuario" required style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" required style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                    <button type="submit" style={{ width: "100%", padding: "12px", background: "#667eea", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}>Crear cuenta</button>
-                </form>
-                <p style={{ textAlign: "center", marginTop: "15px" }}><Link to="/login" style={{ color: "#667eea" }}>Ya tengo cuenta</Link></p>
+        <div className="auth-screen auth-screen--registro">
+            <div className="auth-bg" aria-hidden="true" />
+            <div className="auth-veil" aria-hidden="true" />
+            <div className="petals" aria-hidden="true">
+                {Array.from({ length: 8 }).map((_, i) => <span key={i} className="petal" />)}
+            </div>
+            <div className="auth-layout">
+                <section className="auth-hero">
+                    <p className="auth-eyebrow">◆ Nuevo comienzo</p>
+                    <h1 className="auth-hero__title">Únete <span>a la manada</span></h1>
+                    <p className="auth-hero__text">Crea tu cuenta y empieza hoy: tareas, hábitos, diario y recompensas. Pardo te estará esperando en la azotea.</p>
+                </section>
+                <div className="auth-card">
+                    <div className="auth-brand">
+                        <span className="auth-logo" aria-hidden="true">📝</span>
+                        <h2 className="auth-title">Registro<small>Pardo Agenda</small></h2>
+                    </div>
+                    {error && <p className="auth-error" role="alert">{error}</p>}
+                    <form onSubmit={submit} className="auth-form">
+                        <input className="input" type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Usuario" autoComplete="username" required />
+                        <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" required />
+                        <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" autoComplete="new-password" required />
+                        <button type="submit" className="btn btn--primary auth-submit">Crear cuenta</button>
+                    </form>
+                    <p className="auth-links"><Link to="/login">Ya tengo cuenta</Link></p>
+                    <p className="auth-note">Tus datos se guardan en tu cuenta y puedes exportarlos cuando quieras.</p>
+                </div>
             </div>
         </div>
     );
@@ -155,23 +198,23 @@ function Register() {
 function Footer() {
     const [showOwner, setShowOwner] = React.useState(false);
     return (
-        <footer style={{ background: "#000000", color: "#ffffff", padding: "25px 20px 10px", marginTop: "40px" }}>
-            <div style={{ maxWidth: "900px", margin: "0 auto", textAlign: "center" }}>
-                <button onClick={() => setShowOwner(true)} style={{ padding: "10px 20px", background: "#667eea", color: "#fff", border: "none", borderRadius: "25px", cursor: "pointer", fontSize: "13px", marginBottom: "12px" }}>👤 Propietario</button>
-                <div style={{ display: "flex", justifyContent: "center", gap: "15px", flexWrap: "wrap", marginBottom: "12px", fontSize: "12px" }}>
-                    <a href="https://unique-biscochitos-31bcea.netlify.app/" target="_blank" rel="noopener noreferrer" style={{ color: "#fff", textDecoration: "none" }}>🌐 Manuel Casimiro</a>
-                    <a href="https://thriving-otter-cc1e25.netlify.app/" target="_blank" rel="noopener noreferrer" style={{ color: "#fff", textDecoration: "none" }}>💻 Urukais KLick</a>
-                    <a href="https://rad-dolphin-182dfb.netlify.app/" target="_blank" rel="noopener noreferrer" style={{ color: "#FFD700", textDecoration: "none" }}>✨ Guardianes</a>
+        <footer className="footer">
+            <div className="footer__inner">
+                <button onClick={() => setShowOwner(true)} className="footer__owner">👤 Propietario</button>
+                <div className="footer__links">
+                    <a href="https://unique-biscochitos-31bcea.netlify.app/" target="_blank" rel="noopener noreferrer" className="footer__link">🌐 Manuel Casimiro</a>
+                    <a href="https://thriving-otter-cc1e25.netlify.app/" target="_blank" rel="noopener noreferrer" className="footer__link">💻 Urukais KLick</a>
+                    <a href="https://rad-dolphin-182dfb.netlify.app/" target="_blank" rel="noopener noreferrer" className="footer__link footer__link--gold">✨ Guardianes</a>
                 </div>
-                <p style={{ fontSize: "10px", color: "#888", margin: 0 }}>© {new Date().getFullYear()} Pardo Agenda - Manuel Casimiro Carrasco</p>
+                <p className="footer__copy">© {new Date().getFullYear()} Pardo Agenda - Manuel Casimiro Carrasco</p>
             </div>
             {showOwner && (
-                <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.9)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3000 }} onClick={() => setShowOwner(false)}>
-                    <div style={{ background: "#fff", padding: "25px", borderRadius: "15px", maxWidth: "450px", textAlign: "center", color: "#333" }} onClick={(e) => e.stopPropagation()}>
-                        <button onClick={() => setShowOwner(false)} style={{ float: "right", background: "none", border: "none", fontSize: "20px", cursor: "pointer" }}>✕</button>
-                        <div style={{ fontSize: "50px" }}>👨‍💻</div>
-                        <h3 style={{ color: "#667eea" }}>Manuel Casimiro Carrasco</h3>
-                        <p style={{ color: "#666", fontSize: "13px" }}>Desarrollador Web - Reus, Tarragona</p>
+                <div className="footer__modal" onClick={() => setShowOwner(false)}>
+                    <div className="footer__modal-card" role="dialog" aria-modal="true" aria-label="Propietario" onClick={(e) => e.stopPropagation()}>
+                        <button onClick={() => setShowOwner(false)} className="footer__modal-close" aria-label="Cerrar">✕</button>
+                        <div className="footer__modal-avatar" aria-hidden="true">👨‍💻</div>
+                        <h3 className="footer__modal-name">Manuel Casimiro Carrasco</h3>
+                        <p className="footer__modal-role">Desarrollador Web - Reus, Tarragona</p>
                     </div>
                 </div>
             )}
@@ -306,18 +349,18 @@ function Home({ user, darkMode }) {
     const [xp] = React.useState(() => parseInt(localStorage.getItem("pardo_xp") || "0"));
     const greeting = new Date().getHours() < 12 ? "Buenos días" : new Date().getHours() < 20 ? "Buenas tardes" : "Buenas noches";
     return (
-        <div style={{ padding: "25px", textAlign: "center", maxWidth: "700px", margin: "0 auto" }}>
-            <div style={{ fontSize: "70px" }}>🐕</div>
-            <h1 style={{ color: darkMode ? "#fff" : "#333" }}>{greeting}, {user?.username}!</h1>
-            <p style={{ color: darkMode ? "#aaa" : "#666" }}>Tienes {Object.keys(tasks).length} días con tareas, {habits.length} hábitos, {diary.length} diario | ⭐ {xp} XP</p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "10px", marginTop: "20px" }}>
-                <div style={{ background: "#667eea", color: "#fff", padding: "15px", borderRadius: "10px" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{Object.keys(tasks).length}</div><div style={{ fontSize: "11px" }}>Días</div></div>
-                <div style={{ background: "#4CAF50", color: "#fff", padding: "15px", borderRadius: "10px" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{habits.length}</div><div style={{ fontSize: "11px" }}>Hábitos</div></div>
-                <div style={{ background: "#FF9800", color: "#fff", padding: "15px", borderRadius: "10px" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{diary.length}</div><div style={{ fontSize: "11px" }}>Diario</div></div>
-                <div style={{ background: "#9C27B0", color: "#fff", padding: "15px", borderRadius: "10px" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{xp}</div><div style={{ fontSize: "11px" }}>XP</div></div>
+        <div className="home">
+            <div className="home__mascot" aria-hidden="true">🐕</div>
+            <h1 className="home__title">{greeting}, {user?.username}!</h1>
+            <p className="home__sub">Tienes {Object.keys(tasks).length} días con tareas, {habits.length} hábitos, {diary.length} diario | ⭐ {xp} XP</p>
+            <div className="home__stats">
+                <div className="stat stat--days"><div className="stat__num">{Object.keys(tasks).length}</div><div className="stat__label">Días</div></div>
+                <div className="stat stat--habits"><div className="stat__num">{habits.length}</div><div className="stat__label">Hábitos</div></div>
+                <div className="stat stat--diary"><div className="stat__num">{diary.length}</div><div className="stat__label">Diario</div></div>
+                <div className="stat stat--xp"><div className="stat__num">{xp}</div><div className="stat__label">XP</div></div>
             </div>
             <ActivityHeatmap darkMode={darkMode} />
-            <Link to="/progreso" style={{ display: "inline-block", marginTop: "20px", padding: "15px 30px", background: "#ff6b00", color: "#fff", borderRadius: "25px", textDecoration: "none", fontWeight: "bold" }}>📸 Ir a mi Progreso</Link>
+            <Link to="/progreso" className="btn btn--primary home__cta">📸 Ir a mi Progreso</Link>
             <InstallPWA />
         </div>
     );
@@ -682,13 +725,11 @@ function MainApp({ user, logout }) {
         { path: "/temas", icon: "🎨", name: "Temas" },
         { path: "/asistente", icon: "🤖", name: "IA" }
     ];
-    const bg = darkMode ? "#1a1a2e" : "#f5f5f5";
-    const textColor = darkMode ? "#fff" : "#333";
     return (
-        <div style={{ minHeight: "100vh", background: bg, fontFamily: "Arial", display: "flex", flexDirection: "column" }}>
+        <div className={"app-shell" + (darkMode ? " app-shell--dark" : "")}>
             <SplashScreen />
             <Navigation user={user} logout={logout} darkMode={darkMode} />
-            <div style={{ flex: 1, padding: "20px" }}>
+            <div className="app-main">
                 <Routes>
                     <Route path="/" element={<Home user={user} darkMode={darkMode} />} />
                     <Route path="/calendario" element={<Calendario />} />
@@ -731,13 +772,14 @@ function MainApp({ user, logout }) {
 }
 function App() {
     const { user, logout, loading } = useAuth();
-    if (loading) return <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", fontSize: "60px" }}>🐕</div>;
+    if (loading) return <div className="loading-screen"><span className="loading-mascot" aria-hidden="true">🐕</span> Cargando Pardo...</div>;
     return (
         <Router>
             <Routes>
                 <Route path="/invitado" element={<InvitadoRedirect />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/registro" element={<Register />} />
+                <Route path="/recuperar" element={<RecuperarPassword />} />
                 <Route path="/*" element={user ? <MainApp user={user} logout={logout} /> : <Login />} />
             </Routes>
         </Router>
