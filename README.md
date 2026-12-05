@@ -59,6 +59,17 @@ cd pardo-agenda
 ./scripts/desktop-local.sh dist:linux   # AppImage + .deb
 ```
 
+### Instalar la última versión en Linux (sin root)
+
+```bash
+./scripts/instalar-appimage.sh          # descarga el último release, icono y lanzador
+./scripts/instalar-appimage.sh --run    # además la abre
+./scripts/instalar-appimage.sh --uninstall
+```
+
+Deja la app en `~/.local/bin/pardo-agenda` y aparece en el menú como **Pardo Agenda**.
+También admite `--version vX.Y.Z`, `--dir <carpeta>` y `--url <espejo>`.
+
 Guía completa: **[docs/ESCRITORIO.md](docs/ESCRITORIO.md)**
 
 ### Stack completo con Docker
