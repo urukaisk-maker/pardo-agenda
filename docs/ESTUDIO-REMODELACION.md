@@ -283,5 +283,18 @@ tus imágenes nuevas. Es el tramo con más impacto visual y el de menor riesgo t
 - `Footer` migrado a clases (mismo modal de propietario).
 - `Home` migrada a clases (mismas métricas y enlaces) sobre el nuevo `app-shell`.
 
+### ✅ Fase 4 (lotes 1 y 2) — Pantallas de contenido
+- **Lote 1:** Calendario, Notas, Hábitos.
+- **Lote 2:** Diario, Deseos, Frases, Estadísticas.
+- **Lote 3:** Servicios, Logros, Exportar, Notificaciones, Idiomas, Pomodoro, Compras,
+  Contactos, Calculadora, Mini-juego, Recordatorios.
+- **Overlays y Home:** Heatmap de actividad, aviso de cookies, banner de conexión.
+- Verificado con pruebas de interacción reales (JSDOM): añadir tarea, nota con color, hábito
+  con día marcado, entrada de diario con mood y gráfico → **persisten en `localStorage`**.
+- Rutas comprobadas una a una: 30 rutas, **0 errores** (las 2 excepciones eran `Notification`
+  inexistente en JSDOM, no en navegador).
+
 ### ⏭️ Siguiente
-Fase 4: pantallas de contenido por lotes (Calendario/Notas/Hábitos → Diario/Deseos/Frases → …).
+- Lote 4: Temas, Rachas, Progreso, Dashboard, Logros avanzados, Asistente.
+- Lote 5: legales (Privacidad/Términos/Cookies), Admin, Diagnóstico, Push, Instalar PWA.
+- Lote 6: pulido (foco, contraste, móvil 375 px, iconos PWA) y Fase 6 de arreglos técnicos.

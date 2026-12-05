@@ -25,17 +25,44 @@ function Notas() {
     };
 
     return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center" }}>📝 Notas</h2>
-            <div style={{ background: "#fff", padding: "15px", borderRadius: "10px", marginBottom: "15px" }}>
-                <textarea value={newNote} onChange={(e) => setNewNote(e.target.value)} placeholder="Escribe una nota..." style={{ width: "100%", padding: "10px", minHeight: "70px", border: "1px solid #ddd", borderRadius: "5px", marginBottom: "8px" }} />
-                <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
-                    {colors.map(c => <button key={c} onClick={() => setColor(c)} style={{ width: "25px", height: "25px", borderRadius: "50%", background: c, border: color === c ? "2px solid #333" : "1px solid #ddd", cursor: "pointer" }}></button>)}
-                    <button onClick={addNote} style={{ marginLeft: "auto", padding: "8px 15px", background: "#667eea", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer" }}>➕ Añadir</button>
+        <div className="page">
+            <header className="page__head">
+                <h2 className="page__title">📝 Notas</h2>
+                <p className="page__sub">Elige un color y suelta la idea antes de que se escape.</p>
+            </header>
+
+            <div className="panel">
+                <textarea
+                    value={newNote}
+                    onChange={(e) => setNewNote(e.target.value)}
+                    placeholder="Escribe una nota..."
+                    className="textarea input input--light"
+                    aria-label="Nueva nota"
+                />
+                <div className="swatches">
+                    {colors.map(c => (
+                        <button
+                            key={c}
+                            onClick={() => setColor(c)}
+                            className={"swatch" + (color === c ? " is-active" : "")}
+                            style={{ background: c }}
+                            aria-label={`Color ${c}`}
+                            aria-pressed={color === c}
+                        />
+                    ))}
+                    <button onClick={addNote} className="btn btn--primary btn--add">➕ Añadir</button>
                 </div>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "10px" }}>
-                {notes.map(n => <div key={n.id} style={{ background: n.color, padding: "12px", borderRadius: "8px", minHeight: "100px", position: "relative" }}><button onClick={() => deleteNote(n.id)} style={{ position: "absolute", top: "5px", right: "5px", background: "#dc3545", color: "#fff", border: "none", borderRadius: "50%", width: "24px", height: "24px", cursor: "pointer" }}>✕</button><p style={{ fontSize: "13px" }}>{n.text}</p></div>)}
+
+            {notes.length === 0 && <p className="empty">Todavía no hay notas. La primera es la más difícil.</p>}
+
+            <div className="notes__grid">
+                {notes.map(n => (
+                    <div key={n.id} className="note" style={{ background: n.color }}>
+                        <button onClick={() => deleteNote(n.id)} className="note__del" aria-label="Eliminar nota">✕</button>
+                        <p className="note__text">{n.text}</p>
+                    </div>
+                ))}
             </div>
         </div>
     );

@@ -15,12 +15,25 @@ function Calendario() {
     const firstDay = new Date(year, month, 1).getDay();
 
     const days = [];
-    for (let i = 0; i < firstDay; i++) days.push(<div key={"e"+i}></div>);
+    for (let i = 0; i < firstDay; i++) days.push(<div key={"e" + i} className="cal__day cal__day--empty" aria-hidden="true"></div>);
     for (let d = 1; d <= daysInMonth; d++) {
         const isToday = d === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear();
-        const dateKey = year + "-" + String(month+1).padStart(2,"0") + "-" + String(d).padStart(2,"0");
+        const dateKey = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
         const dayTasks = tasks[dateKey] || [];
-        days.push(<div key={d} onClick={() => setSelectedDate(dateKey)} style={{ padding: "10px", textAlign: "center", background: isToday ? "#667eea" : "#fff", color: isToday ? "#fff" : "#333", borderRadius: "5px", border: dayTasks.length > 0 ? "2px solid #4CAF50" : "1px solid #ddd", cursor: "pointer" }}>{d}</div>);
+        days.push(
+            <div
+                key={d}
+                onClick={() => setSelectedDate(dateKey)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedDate(dateKey); } }}
+                role="button"
+                tabIndex={0}
+                aria-label={`Día ${d}${dayTasks.length ? ", " + dayTasks.length + " tareas" : ""}`}
+                className={"cal__day" + (isToday ? " cal__day--today" : "") + (dayTasks.length > 0 ? " cal__day--has" : "")}
+            >
+                {d}
+                {dayTasks.length > 0 && <span className="cal__dot" aria-hidden="true" />}
+            </div>
+        );
     }
 
     const deleteTask = (dateKey, id) => {
@@ -44,22 +57,48 @@ function Calendario() {
     };
 
     return (
-        <div style={{ padding: "20px", maxWidth: "850px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center" }}>📅 Calendario</h2>
-            <div style={{ display: "flex", justifyContent: "space-between", background: "#fff", padding: "15px", borderRadius: "10px", marginBottom: "15px" }}>
-                <button onClick={() => setCurrentDate(new Date(year, month - 1, 1))} style={{ padding: "8px 15px", border: "none", background: "#667eea", color: "#fff", borderRadius: "5px", cursor: "pointer" }}>←</button>
-                <h3 style={{ margin: 0 }}>{months[month]} {year}</h3>
-                <button onClick={() => setCurrentDate(new Date(year, month + 1, 1))} style={{ padding: "8px 15px", border: "none", background: "#667eea", color: "#fff", borderRadius: "5px", cursor: "pointer" }}>→</button>
+        <div className="page">
+            <header className="page__head">
+                <h2 className="page__title">📅 Calendario</h2>
+                <p className="page__sub">Toca un día para ver o añadir sus tareas.</p>
+            </header>
+
+            <div className="panel">
+                <div className="cal__toolbar">
+                    <button onClick={() => setCurrentDate(new Date(year, month - 1, 1))} className="btn btn--soft btn--icon" aria-label="Mes anterior">←</button>
+                    <h3 className="cal__month">{months[month]} {year}</h3>
+                    <button onClick={() => setCurrentDate(new Date(year, month + 1, 1))} className="btn btn--soft btn--icon" aria-label="Mes siguiente">→</button>
+                </div>
+
+                <div className="cal__weekdays">
+                    {daysOfWeek.map(d => <div key={d} className="cal__weekday">{d}</div>)}
+                </div>
+                <div className="cal__grid">{days}</div>
             </div>
-            <div style={{ background: "#fff", padding: "15px", borderRadius: "10px" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "5px" }}>{daysOfWeek.map(d => <div key={d} style={{ textAlign: "center", fontWeight: "bold", fontSize: "12px" }}>{d}</div>)}</div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "5px" }}>{days}</div>
-            </div>
+
             {selectedDate && (
-                <div style={{ background: "#fff", padding: "15px", borderRadius: "10px", marginTop: "15px" }}>
-                    <h3>📋 {selectedDate}</h3>
-                    {(tasks[selectedDate] || []).map(t => <div key={t.id} style={{ display: "flex", gap: "8px", padding: "8px" }}><span style={{ flex: 1 }}>{t.text}</span><button onClick={() => deleteTask(selectedDate, t.id)} style={{ background: "#dc3545", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer" }}>🗑️</button></div>)}
-                    <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}><input value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="Nueva tarea..." style={{ flex: 1, padding: "8px", border: "1px solid #ddd", borderRadius: "5px" }} /><button onClick={addTask} style={{ padding: "8px 15px", background: "#4CAF50", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer" }}>➕</button></div>
+                <div className="panel">
+                    <h3 className="cal__month" style={{ fontSize: "15px" }}>📋 {selectedDate}</h3>
+                    {(tasks[selectedDate] || []).length === 0 && (
+                        <p className="empty">Sin tareas para este día. ¡Añade la primera!</p>
+                    )}
+                    {(tasks[selectedDate] || []).map(t => (
+                        <div key={t.id} className="task-row">
+                            <span className="task-row__text">{t.text}</span>
+                            <button onClick={() => deleteTask(selectedDate, t.id)} className="task-row__del" aria-label={`Eliminar ${t.text}`}>🗑️</button>
+                        </div>
+                    ))}
+                    <div className="inline-form">
+                        <input
+                            value={newTask}
+                            onChange={(e) => setNewTask(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTask(); } }}
+                            placeholder="Nueva tarea..."
+                            className="input input--light"
+                            aria-label="Nueva tarea"
+                        />
+                        <button onClick={addTask} className="btn btn--primary btn--add">➕ Añadir</button>
+                    </div>
                 </div>
             )}
         </div>
