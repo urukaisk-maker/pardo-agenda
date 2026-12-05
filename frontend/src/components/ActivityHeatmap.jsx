@@ -1,9 +1,9 @@
 import React from "react";
 
-function ActivityHeatmap({ darkMode }) {
+function ActivityHeatmap() {
     const [activity] = React.useState(() => JSON.parse(localStorage.getItem("pardo_activity") || "{}"));
     const [habitLogs] = React.useState(() => JSON.parse(localStorage.getItem("pardo_habit_logs") || "{}"));
-    
+
     // Generar los últimos 90 días
     const days = [];
     const today = new Date();
@@ -26,34 +26,38 @@ function ActivityHeatmap({ darkMode }) {
     }
 
     const maxCount = Math.max(...days.map(d => d.count), 1);
-    const getColor = (count) => {
-        if (count === 0) return darkMode ? "#1e1e1e" : "#ebedf0";
+    const getLevel = (count) => {
+        if (count === 0) return 0;
         const intensity = count / maxCount;
-        if (intensity > 0.75) return "#1b5e20";
-        if (intensity > 0.5) return "#2e7d32";
-        if (intensity > 0.25) return "#66bb6a";
-        return "#a5d6a7";
+        if (intensity > 0.75) return 4;
+        if (intensity > 0.5) return 3;
+        if (intensity > 0.25) return 2;
+        return 1;
     };
 
     const monthLabels = [...new Set(days.map(d => d.date.toLocaleString("es", { month: "short" })))];
 
     return (
-        <div style={{ background: darkMode ? "#1a1a2e" : "#fff", padding: "20px", borderRadius: "15px", marginBottom: "15px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-                <h3 style={{ color: darkMode ? "#fff" : "#333", fontSize: "15px" }}>📊 Actividad diaria</h3>
-                <span style={{ color: "#FF9800", fontSize: "14px", fontWeight: "bold" }}>🔥 Racha: {streak} días</span>
+        <section className="heat" aria-label="Actividad diaria">
+            <div className="heat__head">
+                <h3 className="heat__title">📊 Actividad diaria</h3>
+                <span className="heat__streak">🔥 Racha: {streak} días</span>
             </div>
-            <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+            <div className="heat__grid">
                 {days.map(day => (
-                    <div key={day.key} title={`${day.key}: ${day.count} actividades`} style={{ width: "14px", height: "14px", borderRadius: "3px", backgroundColor: getColor(day.count), cursor: "pointer" }} />
+                    <div
+                        key={day.key}
+                        title={`${day.key}: ${day.count} actividades`}
+                        className={"heat__cell heat__cell--l" + getLevel(day.count)}
+                    />
                 ))}
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "8px", fontSize: "11px", color: darkMode ? "#aaa" : "#666" }}>
+            <div className="heat__legend">
                 <span>{monthLabels[0] || ""}</span>
-                <span>{monthLabels[Math.floor(monthLabels.length/2)] || ""}</span>
-                <span>{monthLabels[monthLabels.length-1] || ""}</span>
+                <span>{monthLabels[Math.floor(monthLabels.length / 2)] || ""}</span>
+                <span>{monthLabels[monthLabels.length - 1] || ""}</span>
             </div>
-        </div>
+        </section>
     );
 }
 

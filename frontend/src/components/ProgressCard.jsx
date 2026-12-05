@@ -13,7 +13,7 @@ function ProgressCard({ darkMode }) {
 
     const downloadImage = async () => {
         if (cardRef.current) {
-            const canvas = await html2canvas(cardRef.current, { useCORS: true, backgroundColor: darkMode ? "#1a1a2e" : "#ffffff" });
+            const canvas = await html2canvas(cardRef.current, { useCORS: true, backgroundColor: darkMode ? "#0b1d3d" : "#2f7bff" });
             const link = document.createElement("a");
             link.download = "mi-progreso-pardo.png";
             link.href = canvas.toDataURL("image/png");
@@ -22,32 +22,38 @@ function ProgressCard({ darkMode }) {
     };
 
     return (
-        <div style={{ padding: "20px", textAlign: "center" }}>
-            <div ref={cardRef} style={{ background: darkMode ? "#1a1a2e" : "linear-gradient(135deg, #667eea, #764ba2)", color: "#fff", padding: "25px", borderRadius: "15px", maxWidth: "400px", margin: "0 auto", boxShadow: "0 8px 16px rgba(0,0,0,0.2)" }}>
-                <div style={{ fontSize: "50px" }}>🐕</div>
-                <h2 style={{ margin: "10px 0", fontSize: "20px" }}>Mi Progreso</h2>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginTop: "15px" }}>
-                    <div style={{ background: "rgba(255,255,255,0.2)", padding: "10px", borderRadius: "8px" }}>
-                        <div style={{ fontSize: "25px", fontWeight: "bold" }}>{totalTasks}</div>
-                        <div style={{ fontSize: "11px" }}>Tareas</div>
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">📸 Mi Progreso</h2>
+                <p className="page__sub">Una tarjeta para compartir todo lo que llevas hecho.</p>
+            </header>
+
+            <div ref={cardRef} className="progress-card">
+                <div className="progress-card__mascot" aria-hidden="true">🐕</div>
+                <h3 className="progress-card__title">Mi Progreso</h3>
+                <div className="progress-grid">
+                    <div className="progress-stat">
+                        <div className="progress-stat__num">{totalTasks}</div>
+                        <div className="progress-stat__label">Tareas</div>
                     </div>
-                    <div style={{ background: "rgba(255,255,255,0.2)", padding: "10px", borderRadius: "8px" }}>
-                        <div style={{ fontSize: "25px", fontWeight: "bold" }}>{completedHabits}</div>
-                        <div style={{ fontSize: "11px" }}>Hábitos ✓</div>
+                    <div className="progress-stat">
+                        <div className="progress-stat__num">{completedHabits}</div>
+                        <div className="progress-stat__label">Hábitos ✓</div>
                     </div>
-                    <div style={{ background: "rgba(255,255,255,0.2)", padding: "10px", borderRadius: "8px" }}>
-                        <div style={{ fontSize: "25px", fontWeight: "bold" }}>{streak}</div>
-                        <div style={{ fontSize: "11px" }}>Racha 🔥</div>
+                    <div className="progress-stat">
+                        <div className="progress-stat__num">{streak}</div>
+                        <div className="progress-stat__label">Racha 🔥</div>
                     </div>
-                    <div style={{ background: "rgba(255,255,255,0.2)", padding: "10px", borderRadius: "8px" }}>
-                        <div style={{ fontSize: "25px", fontWeight: "bold" }}>{xp}</div>
-                        <div style={{ fontSize: "11px" }}>XP</div>
+                    <div className="progress-stat">
+                        <div className="progress-stat__num">{xp}</div>
+                        <div className="progress-stat__label">XP</div>
                     </div>
                 </div>
             </div>
-            <button onClick={downloadImage} style={{ marginTop: "20px", padding: "12px 25px", background: "#667eea", color: "#fff", border: "none", borderRadius: "25px", cursor: "pointer", fontWeight: "bold" }}>
-                📸 Descargar imagen
-            </button>
+
+            <div className="center-row" style={{ marginTop: "20px" }}>
+                <button onClick={downloadImage} className="btn btn--primary">📸 Descargar imagen</button>
+            </div>
         </div>
     );
 }

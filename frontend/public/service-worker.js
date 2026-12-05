@@ -1,10 +1,11 @@
-const CACHE_NAME = "pardo-agenda-v3";
+const CACHE_NAME = "pardo-agenda-v4";
 const urlsToCache = [
     "/",
     "/index.html",
     "/manifest.json",
     "/favicon.svg",
-    "/icons/icon.svg"
+    "/icons/icon.svg",
+    "/icons/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {

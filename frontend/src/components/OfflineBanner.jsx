@@ -26,18 +26,7 @@ function OfflineBanner() {
     if (online && pending === 0 && !syncing) return null;
 
     return (
-        <div style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            background: online ? "#4CAF50" : "#f44336",
-            color: "#fff",
-            textAlign: "center",
-            padding: "8px",
-            fontSize: "14px",
-            zIndex: 2000
-        }}>
+        <div className={"offline-banner " + (!online ? "is-offline" : syncing ? "is-syncing" : "is-ok")} role="status">
             {!online ? "📡 Sin conexión - Los cambios se guardarán localmente" : syncing ? "🔄 Sincronizando cambios..." : "✅ Sincronizado"}
         </div>
     );

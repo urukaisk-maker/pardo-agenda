@@ -1,43 +1,72 @@
 import React from "react";
+import { TEMAS, obtenerTema, temaGuardado, guardarTema } from "../theme";
+import { fondoAnimadoActivo, guardarFondoAnimado } from "../utils/fondo";
 
-function Temas({ darkMode }) {
-    const [theme, setTheme] = React.useState(() => localStorage.getItem("pardo_theme") || "morado");
-    
-    const themes = [
-        { id: "morado", name: "Morado", color1: "#667eea", color2: "#764ba2", icon: "💜" },
-        { id: "verde", name: "Verde", color1: "#4CAF50", color2: "#2E7D32", icon: "💚" },
-        { id: "azul", name: "Azul", color1: "#2196F3", color2: "#0D47A1", icon: "💙" },
-        { id: "rojo", name: "Rojo", color1: "#f44336", color2: "#B71C1C", icon: "❤️" },
-        { id: "naranja", name: "Naranja", color1: "#FF9800", color2: "#E65100", icon: "🧡" },
-        { id: "rosa", name: "Rosa", color1: "#E91E63", color2: "#880E4F", icon: "💗" }
-    ];
-    
-    const selectTheme = (id) => {
-        setTheme(id);
-        localStorage.setItem("pardo_theme", id);
+function Temas() {
+    const [theme, setTheme] = React.useState(() => temaGuardado());
+    const [fondo, setFondo] = React.useState(() => fondoAnimadoActivo());
+
+    const alternarFondo = () => {
+        const nuevo = !fondo;
+        guardarFondoAnimado(nuevo);
+        setFondo(nuevo);
     };
-    
+
+    const selectTheme = (id) => {
+        guardarTema(id);
+        setTheme(id);
+    };
+
     return (
-        <div style={{ padding: "20px", maxWidth: "600px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: darkMode ? "#fff" : "#333" }}>🎨 Temas</h2>
-            <p style={{ textAlign: "center", color: darkMode ? "#aaa" : "#666" }}>Selecciona tu tema favorito</p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "10px", marginTop: "20px" }}>
-                {themes.map(t => (
-                    <div key={t.id} onClick={() => selectTheme(t.id)} style={{
-                        padding: "20px",
-                        borderRadius: "10px",
-                        textAlign: "center",
-                        cursor: "pointer",
-                        background: theme === t.id ? "linear-gradient(135deg, " + t.color1 + ", " + t.color2 + ")" : (darkMode ? "#222" : "#fff"),
-                        border: theme === t.id ? "none" : "1px solid #ddd",
-                        color: theme === t.id ? "#fff" : (darkMode ? "#fff" : "#333")
-                    }}>
-                        <div style={{ fontSize: "30px" }}>{t.icon}</div>
-                        <div style={{ fontSize: "14px", fontWeight: "bold", marginTop: "8px" }}>{t.name}</div>
-                        {theme === t.id && <div style={{ fontSize: "11px", marginTop: "5px" }}>✓ Activo</div>}
-                    </div>
-                ))}
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">🎨 Temas</h2>
+                <p className="page__sub">Elige el color de los acentos. El fondo azul noche se queda: es la firma de Pardo.</p>
+            </header>
+
+            <div className="themes__grid">
+                {TEMAS.map(t => {
+                    const activo = theme === t.id;
+                    return (
+                        <button
+                            key={t.id}
+                            onClick={() => selectTheme(t.id)}
+                            className={"theme-card" + (activo ? " is-active" : "")}
+                            style={activo ? { background: "linear-gradient(150deg, " + t.azul + ", " + t.cian + ")" } : undefined}
+                            aria-pressed={activo}
+                        >
+                            <div className="theme-card__icon" aria-hidden="true">{t.icon}</div>
+                            <div className="theme-card__name">{t.nombre}</div>
+                            <div className="theme-card__dots" aria-hidden="true">
+                                <span className="theme-dot" style={{ background: t.azul }} />
+                                <span className="theme-dot" style={{ background: t.cielo }} />
+                                <span className="theme-dot" style={{ background: t.cian }} />
+                            </div>
+                            {activo && <div className="theme-card__active">✓ Activo</div>}
+                        </button>
+                    );
+                })}
             </div>
+
+            <p className="page__sub" style={{ marginTop: "18px" }}>
+                Tema actual: <strong>{obtenerTema(theme).nombre}</strong>
+            </p>
+
+            <section className="panel" style={{ marginTop: "18px" }}>
+                <h3 className="panel__title">🌸 Fondo animado</h3>
+                <p className="page__sub">
+                    Pétalos de sakura, estrellas y aurora azul en movimiento detrás de la agenda.
+                    Si notas el equipo lento (o prefieres quietud), apágalo: todo lo demás sigue igual.
+                </p>
+                <button
+                    type="button"
+                    className={"btn " + (fondo ? "btn--primary" : "btn--soft")}
+                    onClick={alternarFondo}
+                    aria-pressed={fondo}
+                >
+                    {fondo ? "🌸 Activado · pulsar para apagar" : "🌙 Desactivado · pulsar para encender"}
+                </button>
+            </section>
         </div>
     );
 }

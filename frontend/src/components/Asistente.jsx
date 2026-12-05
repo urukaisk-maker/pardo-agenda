@@ -1,48 +1,160 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
-function Asistente({ darkMode }) {
+/* ============================================================================
+   Asistente Pardo: sugerencias para el día.
+   Funciona sin conexión (no llama a ningún servicio) y tiene en cuenta, si
+   existen, tus datos guardados en el equipo.
+   ========================================================================== */
+
+const SUGERENCIAS = [
+    { icon: "📅", texto: "Elige tres tareas prioritarias para hoy. Lo demás puede esperar." },
+    { icon: "💧", texto: "Bebe agua ahora mismo: un vaso cada dos horas es un buen ritmo." },
+    { icon: "📔", texto: "Escribe tres líneas en el diario. No hace falta que sean bonitas." },
+    { icon: "✅", texto: "Marca al menos dos hábitos antes de comer. Empezar temprano engancha." },
+    { icon: "🎯", texto: "Revisa tus metas de la semana y elimina la que ya no te importe." },
+    { icon: "📝", texto: "Apunta la idea que se te acaba de escapar en Notas." },
+    { icon: "🧘", texto: "Diez minutos de silencio, sin pantallas. Cuenta como productividad." },
+    { icon: "📚", texto: "Veinte páginas de un libro valen más que una hora de scroll." },
+    { icon: "🏃", texto: "Treinta minutos de movimiento: paseo, bici o baile, da igual." },
+    { icon: "😴", texto: "Pon una hora límite para dormir y respétala como una cita." },
+    { icon: "🍅", texto: "Un Pomodoro de 25 minutos basta para arrancar lo que estás evitando." },
+    { icon: "🧹", texto: "Ordena una sola superficie. La mesa limpia calma la cabeza." },
+    { icon: "📇", texto: "Escribe a una persona con la que llevas semanas sin hablar." },
+    { icon: "🛒", texto: "Revisa la lista de la compra antes de salir: ahora estás a tiempo." },
+    { icon: "⭐", texto: "Elige un deseo pequeño y da hoy el primer paso hacia él." },
+    { icon: "🌙", texto: "Anota cómo te has sentido hoy: mañana te servirá de pista." }
+];
+
+const CONTEXTO = {
+    pardo_diary: { etiqueta: "entradas de diario", icon: "📔", plural: true },
+    pardo_habits: { etiqueta: "hábitos", icon: "✅", plural: true },
+    pardo_notes: { etiqueta: "notas", icon: "📝", plural: true },
+    pardo_wishes: { etiqueta: "deseos", icon: "⭐", plural: true }
+};
+
+function leerNumero(clave) {
+    try {
+        const bruto = localStorage.getItem(clave);
+        if (!bruto) return 0;
+        const dato = JSON.parse(bruto);
+        if (Array.isArray(dato)) return dato.length;
+        if (typeof dato === "object" && dato !== null) return Object.keys(dato).length;
+        return Number(dato) || 0;
+    } catch (e) {
+        return 0;
+    }
+}
+
+function leerXP() {
+    try {
+        return parseInt(localStorage.getItem("pardo_xp") || "0", 10) || 0;
+    } catch (e) {
+        return 0;
+    }
+}
+
+function barajar(lista) {
+    const copia = lista.slice();
+    for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copia[i];
+        copia[i] = copia[j];
+        copia[j] = tmp;
+    }
+    return copia;
+}
+
+function Asistente() {
     const [sugerencias, setSugerencias] = React.useState([]);
-    const [loading, setLoading] = React.useState(false);
-    
-    const generarSugerencias = () => {
-        setLoading(true);
+    const [cargando, setCargando] = React.useState(false);
+    const [contexto, setContexto] = React.useState([]);
+
+    React.useEffect(() => {
+        const filas = [];
+        Object.keys(CONTEXTO).forEach((clave) => {
+            const n = leerNumero(clave);
+            if (n > 0) {
+                const c = CONTEXTO[clave];
+                filas.push({ icon: c.icon, texto: n + " " + c.etiqueta });
+            }
+        });
+        const xp = leerXP();
+        if (xp > 0) filas.push({ icon: "⚡", texto: xp + " XP" });
+        setContexto(filas);
+    }, []);
+
+    const generar = () => {
+        setCargando(true);
+        setSugerencias([]);
         setTimeout(() => {
-            const sugerenciasBase = [
-                "📅 Planifica tu día con 3 tareas prioritarias",
-                "💧 Bebe 2 litros de agua hoy",
-                "📔 Escribe en tu diario sobre tu día",
-                "✅ Completa al menos 3 hábitos",
-                "🎯 Revisa tus metas semanales",
-                "📝 Toma notas de tus ideas",
-                "🧘 Dedica 10 minutos a meditar",
-                "📚 Lee 20 páginas de un libro",
-                "🏃 Haz 30 minutos de ejercicio",
-                "😴 Duerme 8 horas esta noche"
-            ];
-            const random = sugerenciasBase.sort(() => Math.random() - 0.5).slice(0, 5);
-            setSugerencias(random);
-            setLoading(false);
-        }, 1000);
+            setSugerencias(barajar(SUGERENCIAS).slice(0, 5));
+            setCargando(false);
+        }, 600);
     };
-    
+
     return (
-        <div style={{ padding: "20px", maxWidth: "500px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center", color: darkMode ? "#fff" : "#333" }}>🤖 Asistente Pardo</h2>
-            <p style={{ textAlign: "center", color: darkMode ? "#aaa" : "#666" }}>Sugerencias inteligentes para tu día</p>
-            <div style={{ textAlign: "center", marginTop: "20px" }}>
-                <button onClick={generarSugerencias} style={{ padding: "15px 30px", background: "linear-gradient(135deg, #667eea, #764ba2)", color: "#fff", border: "none", borderRadius: "25px", cursor: "pointer", fontWeight: "bold" }}>
-                    {loading ? "🤔 Pensando..." : "✨ Generar sugerencias"}
-                </button>
-            </div>
-            {sugerencias.length > 0 && (
-                <div style={{ marginTop: "20px" }}>
-                    {sugerencias.map((s, i) => (
-                        <div key={i} style={{ background: darkMode ? "#222" : "#fff", padding: "15px", borderRadius: "10px", marginBottom: "8px", fontSize: "14px", color: darkMode ? "#fff" : "#333" }}>
-                            {s}
-                        </div>
-                    ))}
+        <div className="page">
+            <header className="page__head">
+                <h2 className="page__title">🤖 Asistente Pardo</h2>
+                <p className="page__sub">
+                    Ideas para hoy, elegidas al azar entre las que mejor funcionan. Sin enviar nada a internet.
+                </p>
+            </header>
+
+            <section className="panel">
+                <h3 className="panel__title">Tu contexto</h3>
+                {contexto.length === 0 ? (
+                    <p className="page__sub">
+                        Todavía no hay datos. En cuanto uses el diario, los hábitos o las notas, el asistente
+                        lo tendrá en cuenta.
+                    </p>
+                ) : (
+                    <div className="contexto">
+                        {contexto.map((c) => (
+                            <span key={c.texto} className="contexto__chip">
+                                <span aria-hidden="true">{c.icon}</span> {c.texto}
+                            </span>
+                        ))}
+                    </div>
+                )}
+
+                <div className="center-row" style={{ marginTop: "16px", marginBottom: 0 }}>
+                    <button type="button" className="btn btn--primary" onClick={generar} disabled={cargando}>
+                        {cargando ? "🤔 Pensando…" : sugerencias.length ? "✨ Otras cinco ideas" : "✨ Generar sugerencias"}
+                    </button>
                 </div>
+            </section>
+
+            {sugerencias.length > 0 && (
+                <section className="panel" style={{ marginTop: "16px" }}>
+                    <h3 className="panel__title">Cinco ideas para hoy</h3>
+                    <ul className="sug-lista">
+                        {sugerencias.map((s) => (
+                            <li key={s.texto} className="sug">
+                                <span className="sug__icon" aria-hidden="true">{s.icon}</span>
+                                <span className="sug__texto">{s.texto}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
             )}
+
+            {sugerencias.length === 0 && !cargando && (
+                <p className="page__sub" style={{ marginTop: "16px" }}>
+                    Pulsa el botón y te propongo cinco cosas concretas para hoy.
+                </p>
+            )}
+
+            <section className="panel" style={{ marginTop: "16px" }}>
+                <h3 className="panel__title">Atajos</h3>
+                <div className="center-row" style={{ marginTop: "10px", marginBottom: 0 }}>
+                    <Link to="/pomodoro" className="btn btn--soft">🍅 Pomodoro</Link>
+                    <Link to="/habitos" className="btn btn--soft">✅ Hábitos</Link>
+                    <Link to="/diario" className="btn btn--soft">📔 Diario</Link>
+                    <Link to="/notas" className="btn btn--soft">📝 Notas</Link>
+                </div>
+            </section>
         </div>
     );
 }

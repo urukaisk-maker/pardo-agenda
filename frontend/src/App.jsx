@@ -16,7 +16,11 @@ import Terminos from "./components/Terminos";
 import LogrosAvanzados from "./components/LogrosAvanzados";
 import Temas from "./components/Temas";
 import Asistente from "./components/Asistente";
+import InstalarApp from "./components/InstalarApp";
+import Proyecto from "./components/Proyecto";
 import Navigation from "./components/Navigation";
+import FondoAnime from "./components/FondoAnime";
+import { permisoNotificaciones, pedirPermisoNotificaciones, mostrarNotificacion } from "./utils/notificaciones";
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from "react-router-dom";
 
 
@@ -30,10 +34,13 @@ function SplashScreen() {
     }, []);
     if (!show) return null;
     return (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "linear-gradient(135deg, #667eea, #764ba2)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 5000, animation: "fadeOut 0.5s 1.5s forwards" }}>
-            <div style={{ fontSize: "100px", animation: "bounce 1s infinite" }}>🐕</div>
-            <h1 style={{ color: "#fff", fontSize: "28px", marginTop: "20px" }}>Pardo Agenda</h1>
-            <p style={{ color: "rgba(255,255,255,0.8)", fontSize: "14px" }}>Tu mascota virtual</p>
+        <div className="splash" role="status" aria-live="polite">
+            <div className="splash__bg" aria-hidden="true" />
+            <div className="splash__veil" aria-hidden="true" />
+            <div className="splash__logo" aria-hidden="true">🐕</div>
+            <h1 className="splash__title">Pardo Agenda</h1>
+            <p className="splash__sub">Tu mascota virtual</p>
+            <div className="splash__bar" aria-hidden="true"><span /></div>
         </div>
     );
 }
@@ -44,6 +51,10 @@ function AuthProvider({ children }) {
     const [user, setUser] = React.useState(null);
     const [loading, setLoading] = React.useState(true);
     React.useEffect(() => {
+        // App de escritorio: no hace falta registro, se entra en modo local
+        if (window.pardoDesktop && !localStorage.getItem("pardo_token")) {
+            localStorage.setItem("pardo_guest", "true");
+        }
         if (localStorage.getItem("pardo_guest") === "true") {
             setUser({ id: "guest", username: "invitado", email: "invitado@pardo.com" });
         setLoading(false);
@@ -97,19 +108,44 @@ function Login() {
     const [error, setError] = React.useState("");
     const submit = async (e) => { e.preventDefault(); const r = await login(email, password); if (r.success) navigate("/"); else setError(r.error); };
     return (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", background: "linear-gradient(135deg, #667eea, #764ba2)", padding: "20px" }}>
-            <div style={{ background: "#fff", padding: "35px", borderRadius: "20px", maxWidth: "360px", width: "100%" }}>
-                <h1 style={{ textAlign: "center" }}>🐕 Pardo Agenda</h1>
-                {error && <p style={{ color: "red", textAlign: "center" }}>{error}</p>}
-                <form onSubmit={submit}>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" required style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                    <button type="submit" style={{ width: "100%", padding: "12px", background: "#667eea", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}>Entrar</button>
-                </form>
-                <p style={{ textAlign: "center", marginTop: "15px" }}>
-                    <Link to="/registro" style={{ color: "#667eea" }}>Registrarse</Link> · <Link to="/recuperar" style={{ color: "#667eea" }}>¿Olvidaste tu contraseña?</Link>
-                </p>
-                <button onClick={loginAsGuest} style={{ width: "100%", padding: "14px", background: "#ff6b00", color: "#fff", border: "none", borderRadius: "8px", fontSize: "16px", fontWeight: "bold", marginTop: "15px", cursor: "pointer" }}>👤 Probar como invitado</button>
+        <div className="auth-screen auth-screen--login">
+            <FondoAnime />
+            <div className="auth-bg" aria-hidden="true" />
+            <div className="auth-veil" aria-hidden="true" />
+            <div className="petals" aria-hidden="true">
+                {Array.from({ length: 8 }).map((_, i) => <span key={i} className="petal" />)}
+            </div>
+            <div className="auth-layout">
+                <section className="auth-hero">
+                    <p className="auth-eyebrow">◆ Productividad con mascota</p>
+                    <h1 className="auth-hero__title">Pardo <span>Agenda</span></h1>
+                    <p className="auth-hero__text">Tu calendario, tus hábitos y tu diario en un mismo lugar, con un shiba que te acompaña cada día.</p>
+                    <ul className="auth-features">
+                        <li>📅 Calendario</li>
+                        <li>🔥 Rachas</li>
+                        <li>🏆 Logros</li>
+                        <li>📔 Diario</li>
+                    </ul>
+                </section>
+                <div className="auth-card">
+                    <div className="auth-brand">
+                        <span className="auth-logo" aria-hidden="true">🐕</span>
+                        <h2 className="auth-title">Entrar<small>Pardo Agenda</small></h2>
+                    </div>
+                    {error && <p className="auth-error" role="alert">{error}</p>}
+                    <form onSubmit={submit} className="auth-form">
+                        <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" required />
+                        <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" autoComplete="current-password" required />
+                        <button type="submit" className="btn btn--primary auth-submit">Entrar</button>
+                    </form>
+                    <button onClick={loginAsGuest} className="btn btn--primary auth-guest">🚀 Entrar sin registro</button>
+                    <p className="auth-links">
+                        <Link to="/proyecto">📖 Qué es Pardo Agenda</Link>
+                        <span aria-hidden="true">·</span>
+                        <Link to="/recuperar">¿Olvidaste tu contraseña?</Link>
+                    </p>
+                    <p className="auth-note">Al continuar aceptas los términos de uso y la política de privacidad.</p>
+                </div>
             </div>
         </div>
     );
@@ -123,79 +159,44 @@ function InvitadoRedirect() {
         loginAsGuest();
         navigate("/");
     }, []);
-    return <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>🐕 Entrando como invitado...</div>;
+    return <div className="loading-screen"><span className="loading-mascot" aria-hidden="true">🐕</span> Entrando como invitado...</div>;
 }
 
-function Register() {
-    const { register } = useAuth();
+/* El registro se ha retirado: la app entra en modo local sin cuenta.
+   Si alguien llega con un enlace antiguo /registro, se le lleva al proyecto. */
+function RegistroRetirado() {
     const navigate = useNavigate();
-    const [username, setUsername] = React.useState("");
-    const [email, setEmail] = React.useState("");
-    const [password, setPassword] = React.useState("");
-    const [error, setError] = React.useState("");
-    const submit = async (e) => { e.preventDefault(); const r = await register(username, email, password); if (r.success) navigate("/"); else setError(r.error); };
-    return (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", background: "linear-gradient(135deg, #667eea, #764ba2)", padding: "20px" }}>
-            <div style={{ background: "#fff", padding: "35px", borderRadius: "20px", maxWidth: "360px", width: "100%" }}>
-                <h1 style={{ textAlign: "center" }}>📝 Registro</h1>
-                {error && <p style={{ color: "red", textAlign: "center" }}>{error}</p>}
-                <form onSubmit={submit}>
-                    <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Usuario" required style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" required style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                    <button type="submit" style={{ width: "100%", padding: "12px", background: "#667eea", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}>Crear cuenta</button>
-                </form>
-                <p style={{ textAlign: "center", marginTop: "15px" }}><Link to="/login" style={{ color: "#667eea" }}>Ya tengo cuenta</Link></p>
-            </div>
-        </div>
-    );
+    React.useEffect(() => {
+        navigate("/proyecto", { replace: true });
+    }, [navigate]);
+    return <div className="loading-screen"><span className="loading-mascot" aria-hidden="true">🐕</span> Te llevo al proyecto…</div>;
 }
 
 // ============ FOOTER ============
 function Footer() {
     const [showOwner, setShowOwner] = React.useState(false);
     return (
-        <footer style={{ background: "#000000", color: "#ffffff", padding: "25px 20px 10px", marginTop: "40px" }}>
-            <div style={{ maxWidth: "900px", margin: "0 auto", textAlign: "center" }}>
-                <button onClick={() => setShowOwner(true)} style={{ padding: "10px 20px", background: "#667eea", color: "#fff", border: "none", borderRadius: "25px", cursor: "pointer", fontSize: "13px", marginBottom: "12px" }}>👤 Propietario</button>
-                <div style={{ display: "flex", justifyContent: "center", gap: "15px", flexWrap: "wrap", marginBottom: "12px", fontSize: "12px" }}>
-                    <a href="https://unique-biscochitos-31bcea.netlify.app/" target="_blank" rel="noopener noreferrer" style={{ color: "#fff", textDecoration: "none" }}>🌐 Manuel Casimiro</a>
-                    <a href="https://thriving-otter-cc1e25.netlify.app/" target="_blank" rel="noopener noreferrer" style={{ color: "#fff", textDecoration: "none" }}>💻 Urukais KLick</a>
-                    <a href="https://rad-dolphin-182dfb.netlify.app/" target="_blank" rel="noopener noreferrer" style={{ color: "#FFD700", textDecoration: "none" }}>✨ Guardianes</a>
+        <footer className="footer">
+            <div className="footer__inner">
+                <button onClick={() => setShowOwner(true)} className="footer__owner">👤 Propietario</button>
+                <div className="footer__links">
+                    <a href="https://unique-biscochitos-31bcea.netlify.app/" target="_blank" rel="noopener noreferrer" className="footer__link">🌐 Manuel Casimiro</a>
+                    <a href="https://thriving-otter-cc1e25.netlify.app/" target="_blank" rel="noopener noreferrer" className="footer__link">💻 Urukais KLick</a>
+                    <a href="https://rad-dolphin-182dfb.netlify.app/" target="_blank" rel="noopener noreferrer" className="footer__link footer__link--gold">✨ Guardianes</a>
                 </div>
-                <p style={{ fontSize: "10px", color: "#888", margin: 0 }}>© {new Date().getFullYear()} Pardo Agenda - Manuel Casimiro Carrasco</p>
+                <p className="footer__copy">© {new Date().getFullYear()} Pardo Agenda - Manuel Casimiro Carrasco</p>
             </div>
             {showOwner && (
-                <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.9)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3000 }} onClick={() => setShowOwner(false)}>
-                    <div style={{ background: "#fff", padding: "25px", borderRadius: "15px", maxWidth: "450px", textAlign: "center", color: "#333" }} onClick={(e) => e.stopPropagation()}>
-                        <button onClick={() => setShowOwner(false)} style={{ float: "right", background: "none", border: "none", fontSize: "20px", cursor: "pointer" }}>✕</button>
-                        <div style={{ fontSize: "50px" }}>👨‍💻</div>
-                        <h3 style={{ color: "#667eea" }}>Manuel Casimiro Carrasco</h3>
-                        <p style={{ color: "#666", fontSize: "13px" }}>Desarrollador Web - Reus, Tarragona</p>
+                <div className="footer__modal" onClick={() => setShowOwner(false)}>
+                    <div className="footer__modal-card" role="dialog" aria-modal="true" aria-label="Propietario" onClick={(e) => e.stopPropagation()}>
+                        <button onClick={() => setShowOwner(false)} className="footer__modal-close" aria-label="Cerrar">✕</button>
+                        <div className="footer__modal-avatar" aria-hidden="true">👨‍💻</div>
+                        <h3 className="footer__modal-name">Manuel Casimiro Carrasco</h3>
+                        <p className="footer__modal-role">Desarrollador Web - Reus, Tarragona</p>
                     </div>
                 </div>
             )}
         </footer>
-    );
-}
-
-// ============ INSTALL PWA ============
-function InstallPWA() {
-    const [isInstalled, setIsInstalled] = React.useState(() => localStorage.getItem("pardo_installed") === "true");
-    const [showInstructions, setShowInstructions] = React.useState(false);
-    if (isInstalled) return null;
-    return (
-        <div style={{ marginTop: "20px", display: "inline-block" }}>
-            <button onClick={() => setShowInstructions(!showInstructions)} style={{ padding: "15px 30px", background: "linear-gradient(135deg, #667eea, #764ba2)", color: "#fff", border: "none", borderRadius: "25px", cursor: "pointer", fontWeight: "bold", fontSize: "15px" }}>📱 Instalar App</button>
-            {showInstructions && (
-                <div style={{ marginTop: "10px", background: "#fff", padding: "15px", borderRadius: "10px", textAlign: "left", fontSize: "12px" }}>
-                    <p><strong>Android:</strong> Menú ⋮ → "Instalar aplicación"</p>
-                    <p><strong>iPhone:</strong> Compartir → "Añadir a pantalla de inicio"</p>
-                    <p><strong>Desktop:</strong> Icono ⊕ en barra de direcciones</p>
-                    <button onClick={() => { setIsInstalled(true); localStorage.setItem("pardo_installed", "true"); }} style={{ marginTop: "8px", padding: "8px 15px", background: "#4CAF50", color: "#fff", border: "none", borderRadius: "15px", cursor: "pointer", fontSize: "12px" }}>✅ Ya la he instalado</button>
-                </div>
-            )}
-        </div>
     );
 }
 
@@ -205,7 +206,7 @@ function MiniJuego() {
     const [timeLeft, setTimeLeft] = React.useState(10);
     const [playing, setPlaying] = React.useState(false);
     const [pardoPos, setPardoPos] = React.useState({ x: 50, y: 50 });
-    
+
     React.useEffect(() => {
         if (playing && timeLeft > 0) {
             const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
@@ -217,38 +218,47 @@ function MiniJuego() {
             localStorage.setItem("pardo_xp", (currentXP + xp).toString());
         }
     }, [playing, timeLeft]);
-    
+
     const startGame = () => {
         setScore(0);
         setTimeLeft(10);
         setPlaying(true);
     };
-    
+
     const catchPardo = () => {
         if (playing) {
             setScore(score + 1);
             setPardoPos({ x: Math.random() * 80 + 10, y: Math.random() * 80 + 10 });
         }
     };
-    
+
     return (
-        <div style={{ padding: "20px", maxWidth: "500px", margin: "0 auto", textAlign: "center" }}>
-            <h2>🎮 Atrapa a Pardo</h2>
-            <p style={{ color: "#666" }}>Haz click en Pardo para ganar XP</p>
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">🎮 Atrapa a Pardo</h2>
+                <p className="page__sub">Haz click en Pardo para ganar XP.</p>
+            </header>
             {!playing ? (
-                <button onClick={startGame} style={{ padding: "15px 30px", background: "#667eea", color: "#fff", border: "none", borderRadius: "25px", cursor: "pointer", fontWeight: "bold" }}>▶️ Jugar</button>
+                <div className="center-row">
+                    <button onClick={startGame} className="btn btn--primary">▶️ Jugar</button>
+                </div>
             ) : (
                 <div>
-                    <div style={{ display: "flex", justifyContent: "center", gap: "20px", marginBottom: "15px" }}>
+                    <div className="game__hud">
                         <span>⭐ Puntos: {score}</span>
                         <span>⏰ Tiempo: {timeLeft}s</span>
                     </div>
-                    <div style={{ position: "relative", height: "300px", background: "#f8f9fa", borderRadius: "15px", overflow: "hidden" }}>
-                        <button onClick={catchPardo} style={{ position: "absolute", left: pardoPos.x + "%", top: pardoPos.y + "%", fontSize: "50px", background: "none", border: "none", cursor: "pointer", transition: "all 0.3s", animation: "bounce 1s infinite" }}>🐕</button>
+                    <div className="game__arena">
+                        <button
+                            onClick={catchPardo}
+                            className="game__pardo"
+                            aria-label="Atrapar a Pardo"
+                            style={{ left: pardoPos.x + "%", top: pardoPos.y + "%" }}
+                        >🐕</button>
                     </div>
                 </div>
             )}
-            {!playing && timeLeft === 0 && <p style={{ color: "#4CAF50", fontWeight: "bold", marginTop: "15px" }}>🎉 ¡Has ganado {score * 5} XP!</p>}
+            {!playing && timeLeft === 0 && <p className="game__score">🎉 ¡Has ganado {score * 5} XP!</p>}
         </div>
     );
 }
@@ -258,16 +268,14 @@ function Recordatorios() {
     const [reminders, setReminders] = useLocalStorage("pardo_reminders", []);
     const [text, setText] = React.useState("");
     const [time, setTime] = React.useState("");
-    
+
     React.useEffect(() => {
         const interval = setInterval(() => {
             const now = new Date();
             const currentTime = now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0");
             reminders.forEach(r => {
                 if (r.time === currentTime && !r.notified) {
-                    if (Notification.permission === "granted") {
-                        new Notification("🔔 Recordatorio Pardo", { body: r.text });
-                    }
+                    mostrarNotificacion("🔔 Recordatorio Pardo", { body: r.text });
                     const updated = reminders.map(x => x.id === r.id ? { ...x, notified: true } : x);
                     setReminders(updated);
                 }
@@ -275,7 +283,7 @@ function Recordatorios() {
         }, 30000);
         return () => clearInterval(interval);
     }, [reminders]);
-    
+
     const addReminder = () => {
         if (text && time) {
             setReminders([...reminders, { id: Date.now(), text, time, notified: false }]);
@@ -283,17 +291,30 @@ function Recordatorios() {
             setTime("");
         }
     };
-    
+
     return (
-        <div style={{ padding: "20px", maxWidth: "500px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center" }}>🔔 Recordatorios</h2>
-            <div style={{ background: "#fff", padding: "15px", borderRadius: "10px", marginBottom: "15px" }}>
-                <input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="¿Qué quieres recordar?" style={{ width: "100%", padding: "10px", marginBottom: "8px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                <input type="time" value={time} onChange={(e) => setTime(e.target.value)} style={{ padding: "10px", border: "1px solid #ddd", borderRadius: "5px", marginRight: "8px" }} />
-                <button onClick={addReminder} style={{ padding: "10px 15px", background: "#667eea", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer" }}>➕ Añadir</button>
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">🔔 Recordatorios</h2>
+                <p className="page__sub">Una hora, una cosa. Simple y efectivo.</p>
+            </header>
+            <div className="panel">
+                <input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="¿Qué quieres recordar?" className="input input--light" aria-label="Texto del recordatorio" />
+                <div className="inline-form">
+                    <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="input input--light" style={{ flex: "0 1 150px" }} aria-label="Hora del recordatorio" />
+                    <button onClick={addReminder} className="btn btn--primary btn--add">➕ Añadir</button>
+                </div>
             </div>
-            {reminders.length === 0 && <p style={{ textAlign: "center", color: "#999" }}>No hay recordatorios</p>}
-            {reminders.map(r => <div key={r.id} style={{ background: "#fff", padding: "10px", borderRadius: "8px", marginBottom: "8px", display: "flex", alignItems: "center", gap: "10px" }}><span>🕐 {r.time}</span><span style={{ flex: 1 }}>{r.text}</span><button onClick={() => setReminders(reminders.filter(x => x.id !== r.id))} style={{ background: "#dc3545", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer", padding: "5px 8px" }}>🗑️</button></div>)}
+            <div className="stack-top">
+                {reminders.length === 0 && <p className="empty">No hay recordatorios.</p>}
+                {reminders.map(r => (
+                    <div key={r.id} className="task-row">
+                        <span className="reminder-time">🕐 {r.time}</span>
+                        <span className="task-row__text">{r.text}</span>
+                        <button onClick={() => setReminders(reminders.filter(x => x.id !== r.id))} className="task-row__del" aria-label={"Eliminar " + r.text}>🗑️</button>
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }
@@ -306,19 +327,19 @@ function Home({ user, darkMode }) {
     const [xp] = React.useState(() => parseInt(localStorage.getItem("pardo_xp") || "0"));
     const greeting = new Date().getHours() < 12 ? "Buenos días" : new Date().getHours() < 20 ? "Buenas tardes" : "Buenas noches";
     return (
-        <div style={{ padding: "25px", textAlign: "center", maxWidth: "700px", margin: "0 auto" }}>
-            <div style={{ fontSize: "70px" }}>🐕</div>
-            <h1 style={{ color: darkMode ? "#fff" : "#333" }}>{greeting}, {user?.username}!</h1>
-            <p style={{ color: darkMode ? "#aaa" : "#666" }}>Tienes {Object.keys(tasks).length} días con tareas, {habits.length} hábitos, {diary.length} diario | ⭐ {xp} XP</p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "10px", marginTop: "20px" }}>
-                <div style={{ background: "#667eea", color: "#fff", padding: "15px", borderRadius: "10px" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{Object.keys(tasks).length}</div><div style={{ fontSize: "11px" }}>Días</div></div>
-                <div style={{ background: "#4CAF50", color: "#fff", padding: "15px", borderRadius: "10px" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{habits.length}</div><div style={{ fontSize: "11px" }}>Hábitos</div></div>
-                <div style={{ background: "#FF9800", color: "#fff", padding: "15px", borderRadius: "10px" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{diary.length}</div><div style={{ fontSize: "11px" }}>Diario</div></div>
-                <div style={{ background: "#9C27B0", color: "#fff", padding: "15px", borderRadius: "10px" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{xp}</div><div style={{ fontSize: "11px" }}>XP</div></div>
+        <div className="home">
+            <div className="home__mascot" aria-hidden="true">🐕</div>
+            <h1 className="home__title">{greeting}, {user?.username}!</h1>
+            <p className="home__sub">Tienes {Object.keys(tasks).length} días con tareas, {habits.length} hábitos, {diary.length} diario | ⭐ {xp} XP</p>
+            <div className="home__stats">
+                <div className="stat stat--days"><div className="stat__num">{Object.keys(tasks).length}</div><div className="stat__label">Días</div></div>
+                <div className="stat stat--habits"><div className="stat__num">{habits.length}</div><div className="stat__label">Hábitos</div></div>
+                <div className="stat stat--diary"><div className="stat__num">{diary.length}</div><div className="stat__label">Diario</div></div>
+                <div className="stat stat--xp"><div className="stat__num">{xp}</div><div className="stat__label">XP</div></div>
             </div>
             <ActivityHeatmap darkMode={darkMode} />
-            <Link to="/progreso" style={{ display: "inline-block", marginTop: "20px", padding: "15px 30px", background: "#ff6b00", color: "#fff", borderRadius: "25px", textDecoration: "none", fontWeight: "bold" }}>📸 Ir a mi Progreso</Link>
-            <InstallPWA />
+            <Link to="/progreso" className="btn btn--primary home__cta">📸 Ir a mi Progreso</Link>
+            <Link to="/instalar" className="btn btn--soft home__cta">⬇️ Instalar la app</Link>
         </div>
     );
 }
@@ -338,30 +359,55 @@ function Diario() {
     const moodCounts = moods.map(m => ({ mood: m, count: entries.filter(e => e.mood === m).length }));
     const maxCount = Math.max(...moodCounts.map(m => m.count), 1);
     return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center" }}>📔 Mi Diario</h2>
-            <button onClick={() => setShowChart(!showChart)} style={{ display: "block", margin: "0 auto 15px", padding: "8px 16px", background: "#667eea", color: "#fff", border: "none", borderRadius: "20px", cursor: "pointer" }}>{showChart ? "Ocultar gráfico" : "Ver gráfico de moods"}</button>
+        <div className="page">
+            <header className="page__head">
+                <h2 className="page__title">📔 Mi Diario</h2>
+                <p className="page__sub">Cómo te sientes hoy también cuenta como progreso.</p>
+            </header>
+
+            <div className="center-row">
+                <button onClick={() => setShowChart(!showChart)} className="btn btn--soft">{showChart ? "Ocultar gráfico" : "Ver gráfico de moods"}</button>
+            </div>
+
             {showChart && (
-                <div style={{ background: "#fff", padding: "15px", borderRadius: "10px", marginBottom: "15px" }}>
-                    <h4 style={{ textAlign: "center" }}>📊 Distribución de moods</h4>
-                    <div style={{ display: "flex", justifyContent: "space-around", alignItems: "flex-end", height: "100px", marginTop: "10px" }}>
+                <div className="panel">
+                    <h4 className="cal__month" style={{ fontSize: "14px" }}>📊 Distribución de moods</h4>
+                    <div className="chart">
                         {moodCounts.map((m, i) => (
-                            <div key={i} style={{ textAlign: "center", flex: 1 }}>
-                                <div style={{ height: (m.count / maxCount) * 80 + "px", width: "20px", background: "linear-gradient(135deg, #667eea, #764ba2)", borderRadius: "5px 5px 0 0", margin: "0 auto" }} />
-                                <div style={{ fontSize: "16px" }}>{m.mood}</div>
-                                <div style={{ fontSize: "10px", color: "#999" }}>{m.count}</div>
+                            <div key={i} className="chart__col">
+                                <div className="chart__bar" style={{ height: (m.count / maxCount) * 80 + "px" }} />
+                                <div className="chart__mood" aria-hidden="true">{m.mood}</div>
+                                <div className="chart__count">{m.count}</div>
                             </div>
                         ))}
                     </div>
                 </div>
             )}
-            <div style={{ background: "#fff", padding: "15px", borderRadius: "10px", marginBottom: "15px" }}>
-                <input type="text" placeholder="Título" value={title} onChange={(e) => setTitle(e.target.value)} style={{ width: "100%", padding: "10px", marginBottom: "8px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                <div style={{ display: "flex", gap: "5px", marginBottom: "8px" }}>{moods.map(m => <button key={m} onClick={() => setMood(m)} style={{ fontSize: "22px", background: "none", border: m === mood ? "2px solid #667eea" : "none", borderRadius: "50%", cursor: "pointer" }}>{m}</button>)}</div>
-                <textarea placeholder="Escribe..." value={content} onChange={(e) => setContent(e.target.value)} style={{ width: "100%", padding: "10px", minHeight: "80px", border: "1px solid #ddd", borderRadius: "5px", marginBottom: "8px" }} />
-                <button onClick={() => { if (title && content) { setEntries([{ id: Date.now(), title, content, mood, date: new Date().toLocaleDateString("es-ES") }, ...entries]); setTitle(""); setContent(""); } }} style={{ padding: "10px 20px", background: "#667eea", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer" }}>💾 Guardar</button>
+
+            <div className="panel">
+                <input type="text" placeholder="Título" value={title} onChange={(e) => setTitle(e.target.value)} className="input input--light" aria-label="Título de la entrada" />
+                <div className="mood-row">
+                    {moods.map(m => (
+                        <button key={m} onClick={() => setMood(m)} className={"mood" + (m === mood ? " is-active" : "")} aria-pressed={m === mood} aria-label={"Mood " + m}>{m}</button>
+                    ))}
+                </div>
+                <textarea placeholder="Escribe..." value={content} onChange={(e) => setContent(e.target.value)} className="textarea input input--light" aria-label="Entrada del diario" />
+                <div className="inline-form">
+                    <button onClick={() => { if (title && content) { setEntries([{ id: Date.now(), title, content, mood, date: new Date().toLocaleDateString("es-ES") }, ...entries]); setTitle(""); setContent(""); } }} className="btn btn--primary btn--add">💾 Guardar</button>
+                </div>
             </div>
-            {entries.map(e => <div key={e.id} style={{ background: "#fff", padding: "15px", borderRadius: "10px", marginBottom: "10px", borderLeft: "4px solid #fcb69f", position: "relative" }}><button onClick={() => setEntries(entries.filter(x => x.id !== e.id))} style={{ position: "absolute", top: "10px", right: "10px", background: "#dc3545", color: "#fff", border: "none", borderRadius: "50%", width: "28px", height: "28px", cursor: "pointer" }}>🗑️</button><h3 style={{ fontSize: "15px", marginRight: "40px" }}>{e.mood} {e.title}</h3><p style={{ fontSize: "13px", fontStyle: "italic" }}>{e.content}</p><small style={{ color: "#999" }}>{e.date}</small></div>)}
+
+            <div className="entries">
+                {entries.length === 0 && <p className="empty">Tu diario está en blanco. Escribe la primera página hoy.</p>}
+                {entries.map(e => (
+                    <article key={e.id} className="entry">
+                        <button onClick={() => setEntries(entries.filter(x => x.id !== e.id))} className="entry__del" aria-label="Eliminar entrada">🗑️</button>
+                        <h3 className="entry__title">{e.mood} {e.title}</h3>
+                        <p className="entry__text">{e.content}</p>
+                        <small className="entry__date">{e.date}</small>
+                    </article>
+                ))}
+            </div>
         </div>
     );
 }
@@ -372,13 +418,40 @@ function Habitos() {
     const [newHabit, setNewHabit] = React.useState("");
     const daysOfWeek = ["L", "M", "X", "J", "V", "S", "D"];
     return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center" }}>✅ Hábitos</h2>
-            <div style={{ display: "flex", gap: "8px", marginBottom: "15px" }}>
-                <input type="text" placeholder="Nuevo hábito..." value={newHabit} onChange={(e) => setNewHabit(e.target.value)} style={{ flex: 1, padding: "10px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                <button onClick={() => { if (newHabit) { setHabits([...habits, { id: Date.now(), name: newHabit, icon: "⭐", days: [false,false,false,false,false,false,false] }]); setNewHabit(""); } }} style={{ padding: "10px 15px", background: "#4CAF50", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer" }}>➕</button>
+        <div className="page">
+            <header className="page__head">
+                <h2 className="page__title">✅ Hábitos</h2>
+                <p className="page__sub">Marca cada día cumplido y deja que la racha crezca.</p>
+            </header>
+            <div className="panel">
+                <div className="inline-form inline-form--flush">
+                    <input type="text" placeholder="Nuevo hábito..." value={newHabit} onChange={(e) => setNewHabit(e.target.value)} className="input input--light" aria-label="Nuevo hábito" />
+                    <button onClick={() => { if (newHabit) { setHabits([...habits, { id: Date.now(), name: newHabit, icon: "⭐", days: [false,false,false,false,false,false,false] }]); setNewHabit(""); } }} className="btn btn--primary btn--add">➕ Añadir</button>
+                </div>
             </div>
-            {habits.map(h => <div key={h.id} style={{ background: "#fff", padding: "12px", borderRadius: "10px", marginBottom: "8px", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}><span>{h.icon}</span><span style={{ flex: 1, fontWeight: "bold", fontSize: "14px" }}>{h.name}</span><div style={{ display: "flex", gap: "4px" }}>{h.days.map((done, i) => <button key={i} onClick={() => setHabits(habits.map(x => x.id === h.id ? { ...x, days: x.days.map((d, di) => di === i ? !d : d) } : x))} style={{ width: "26px", height: "26px", borderRadius: "50%", border: "2px solid #667eea", background: done ? "#667eea" : "#fff", color: done ? "#fff" : "#667eea", cursor: "pointer", fontSize: "9px" }}>{daysOfWeek[i]}</button>)}</div><button onClick={() => setHabits(habits.filter(x => x.id !== h.id))} style={{ background: "#dc3545", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer", padding: "5px 8px" }}>🗑️</button></div>)}
+            <div className="stack-top">
+                {habits.length === 0 && <p className="empty">Aún no tienes hábitos. Empieza con uno pequeño y hazlo fácil de cumplir.</p>}
+                {habits.map(h => (
+                    <div key={h.id} className="habit">
+                        <span className="habit__icon" aria-hidden="true">{h.icon}</span>
+                        <span className="habit__name">{h.name}</span>
+                        <div className="habit__days">
+                            {h.days.map((done, i) => (
+                                <button
+                                    key={i}
+                                    onClick={() => setHabits(habits.map(x => x.id === h.id ? { ...x, days: x.days.map((d, di) => di === i ? !d : d) } : x))}
+                                    className={"day-toggle" + (done ? " is-done" : "")}
+                                    aria-pressed={done}
+                                    aria-label={h.name + " " + daysOfWeek[i]}
+                                >
+                                    {daysOfWeek[i]}
+                                </button>
+                            ))}
+                        </div>
+                        <button onClick={() => setHabits(habits.filter(x => x.id !== h.id))} className="habit__del" aria-label={"Eliminar " + h.name}>🗑️</button>
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }
@@ -388,13 +461,27 @@ function Deseos() {
     const [wishes, setWishes] = useLocalStorage("pardo_wishes", []);
     const [newWish, setNewWish] = React.useState("");
     return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center" }}>⭐ Deseos</h2>
-            <div style={{ display: "flex", gap: "8px", marginBottom: "15px" }}>
-                <input type="text" placeholder="Añadir deseo..." value={newWish} onChange={(e) => setNewWish(e.target.value)} style={{ flex: 1, padding: "10px", border: "1px solid #ddd", borderRadius: "5px" }} />
-                <button onClick={() => { if (newWish) { setWishes([{ id: Date.now(), text: newWish, done: false }, ...wishes]); setNewWish(""); } }} style={{ padding: "10px 15px", background: "#FF9800", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer" }}>➕</button>
+        <div className="page">
+            <header className="page__head">
+                <h2 className="page__title">⭐ Deseos</h2>
+                <p className="page__sub">Lo que quieres conseguir, apuntado para no olvidarlo.</p>
+            </header>
+            <div className="panel">
+                <div className="inline-form inline-form--flush">
+                    <input type="text" placeholder="Añadir deseo..." value={newWish} onChange={(e) => setNewWish(e.target.value)} className="input input--light" aria-label="Nuevo deseo" />
+                    <button onClick={() => { if (newWish) { setWishes([{ id: Date.now(), text: newWish, done: false }, ...wishes]); setNewWish(""); } }} className="btn btn--primary btn--add">➕ Añadir</button>
+                </div>
             </div>
-            {wishes.map(w => <div key={w.id} style={{ background: "#fff", padding: "10px", borderRadius: "8px", marginBottom: "8px", display: "flex", alignItems: "center", gap: "8px" }}><input type="checkbox" checked={w.done} onChange={() => setWishes(wishes.map(x => x.id === w.id ? { ...x, done: !x.done } : x))} /><span style={{ flex: 1 }}>{w.text}</span><button onClick={() => setWishes(wishes.filter(x => x.id !== w.id))} style={{ background: "#dc3545", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer", padding: "5px 8px" }}>🗑️</button></div>)}
+            <div className="stack-top">
+                {wishes.length === 0 && <p className="empty">Sin deseos todavía. ¿El primero?</p>}
+                {wishes.map(w => (
+                    <div key={w.id} className={"wish" + (w.done ? " is-done" : "")}>
+                        <input type="checkbox" className="wish__check" checked={w.done} onChange={() => setWishes(wishes.map(x => x.id === w.id ? { ...x, done: !x.done } : x))} aria-label={w.text} />
+                        <span className="wish__text">{w.text}</span>
+                        <button onClick={() => setWishes(wishes.filter(x => x.id !== w.id))} className="wish__del" aria-label={"Eliminar " + w.text}>🗑️</button>
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }
@@ -407,10 +494,20 @@ function Frases() {
     ];
     const [current, setCurrent] = React.useState(0);
     return (
-        <div style={{ padding: "30px", maxWidth: "500px", margin: "0 auto", textAlign: "center" }}>
-            <h2>💬 Frases</h2>
-            <div style={{ background: "#fff", padding: "25px", borderRadius: "15px", marginTop: "15px" }}><div style={{ fontSize: "45px" }}>{quotes[current].icon}</div><p style={{ fontStyle: "italic" }}>"{quotes[current].text}"</p><p style={{ color: "#667eea", fontWeight: "bold" }}>— {quotes[current].author}</p></div>
-            <div style={{ marginTop: "15px", display: "flex", justifyContent: "center", gap: "15px" }}><button onClick={() => setCurrent((current - 1 + quotes.length) % quotes.length)} style={{ padding: "8px 20px", background: "#667eea", color: "#fff", border: "none", borderRadius: "20px", cursor: "pointer" }}>←</button><button onClick={() => setCurrent((current + 1) % quotes.length)} style={{ padding: "8px 20px", background: "#667eea", color: "#fff", border: "none", borderRadius: "20px", cursor: "pointer" }}>→</button></div>
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">💬 Frases</h2>
+                <p className="page__sub">Una idea al día para seguir empujando.</p>
+            </header>
+            <div className="quote">
+                <div className="quote__icon" aria-hidden="true">{quotes[current].icon}</div>
+                <p className="quote__text">"{quotes[current].text}"</p>
+                <p className="quote__author">— {quotes[current].author}</p>
+            </div>
+            <div className="quote__nav">
+                <button onClick={() => setCurrent((current - 1 + quotes.length) % quotes.length)} className="btn btn--soft" aria-label="Frase anterior">← Anterior</button>
+                <button onClick={() => setCurrent((current + 1) % quotes.length)} className="btn btn--primary" aria-label="Frase siguiente">Siguiente →</button>
+            </div>
         </div>
     );
 }
@@ -425,10 +522,18 @@ function Servicios() {
         { name: "ChatGPT", icon: "🤖", url: "https://chat.openai.com", color: "#10A37F" }
     ];
     return (
-        <div style={{ padding: "20px", maxWidth: "800px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center" }}>🔧 Servicios</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "10px", marginTop: "20px" }}>
-                {services.map(s => <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" style={{ padding: "15px", background: "#fff", borderRadius: "10px", textDecoration: "none", color: "#333", borderTop: "3px solid " + s.color, textAlign: "center" }}><div style={{ fontSize: "25px" }}>{s.icon}</div><div style={{ fontSize: "13px" }}>{s.name}</div></a>)}
+        <div className="page page--wide">
+            <header className="page__head">
+                <h2 className="page__title">🔧 Servicios</h2>
+                <p className="page__sub">Tus herramientas de siempre, a un toque.</p>
+            </header>
+            <div className="tools__grid">
+                {services.map(s => (
+                    <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" className="tool" style={{ "--tool-color": s.color }}>
+                        <span className="tool__icon" aria-hidden="true">{s.icon}</span>
+                        <span className="tool__name">{s.name}</span>
+                    </a>
+                ))}
             </div>
         </div>
     );
@@ -447,11 +552,23 @@ function Logros() {
         { icon: "👑", name: "Leyenda", desc: "Alcanza 500 XP" }
     ];
     return (
-        <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center" }}>🏆 Logros</h2>
-            <div style={{ background: "linear-gradient(135deg, #667eea, #764ba2)", color: "#fff", padding: "20px", borderRadius: "15px", textAlign: "center", marginBottom: "20px" }}><div style={{ fontSize: "35px" }}>🐕</div><h3>{xp} XP Total</h3></div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "10px" }}>
-                {achievements.map((a, i) => <div key={i} style={{ background: "#fff", padding: "15px", borderRadius: "10px", textAlign: "center" }}><div style={{ fontSize: "30px" }}>{a.icon}</div><h4 style={{ fontSize: "13px", margin: "8px 0" }}>{a.name}</h4><p style={{ fontSize: "11px", color: "#666" }}>{a.desc}</p></div>)}
+        <div className="page">
+            <header className="page__head">
+                <h2 className="page__title">🏆 Logros</h2>
+                <p className="page__sub">Cada pequeño paso también deja medalla.</p>
+            </header>
+            <div className="xp-card">
+                <div className="xp-card__mascot" aria-hidden="true">🐕</div>
+                <h3 className="xp-card__num">{xp} XP Total</h3>
+            </div>
+            <div className="ach-grid">
+                {achievements.map((a, i) => (
+                    <div key={i} className="ach">
+                        <div className="ach__icon" aria-hidden="true">{a.icon}</div>
+                        <h4 className="ach__name">{a.name}</h4>
+                        <p className="ach__desc">{a.desc}</p>
+                    </div>
+                ))}
             </div>
         </div>
     );
@@ -465,14 +582,17 @@ function Estadisticas() {
     const [wishes] = useLocalStorage("pardo_wishes", []);
     const totalTasks = Object.values(tasks).reduce((s, arr) => s + arr.length, 0);
     return (
-        <div style={{ padding: "20px", maxWidth: "800px", margin: "0 auto" }}>
-            <h2 style={{ textAlign: "center" }}>📊 Estadísticas</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "10px", marginBottom: "20px" }}>
-                <div style={{ background: "#667eea", color: "#fff", padding: "15px", borderRadius: "10px", textAlign: "center" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{totalTasks}</div><div style={{ fontSize: "11px" }}>Tareas</div></div>
-                <div style={{ background: "#4CAF50", color: "#fff", padding: "15px", borderRadius: "10px", textAlign: "center" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{habits.length}</div><div style={{ fontSize: "11px" }}>Hábitos</div></div>
-                <div style={{ background: "#FF9800", color: "#fff", padding: "15px", borderRadius: "10px", textAlign: "center" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{diary.length}</div><div style={{ fontSize: "11px" }}>Diario</div></div>
-                <div style={{ background: "#9C27B0", color: "#fff", padding: "15px", borderRadius: "10px", textAlign: "center" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{notes.length}</div><div style={{ fontSize: "11px" }}>Notas</div></div>
-                <div style={{ background: "#f44336", color: "#fff", padding: "15px", borderRadius: "10px", textAlign: "center" }}><div style={{ fontSize: "25px", fontWeight: "bold" }}>{wishes.length}</div><div style={{ fontSize: "11px" }}>Deseos</div></div>
+        <div className="page">
+            <header className="page__head">
+                <h2 className="page__title">📊 Estadísticas</h2>
+                <p className="page__sub">Todo lo que has ido construyendo, de un vistazo.</p>
+            </header>
+            <div className="home__stats">
+                <div className="stat stat--days"><div className="stat__num">{totalTasks}</div><div className="stat__label">Tareas</div></div>
+                <div className="stat stat--habits"><div className="stat__num">{habits.length}</div><div className="stat__label">Hábitos</div></div>
+                <div className="stat stat--diary"><div className="stat__num">{diary.length}</div><div className="stat__label">Diario</div></div>
+                <div className="stat stat--notes"><div className="stat__num">{notes.length}</div><div className="stat__label">Notas</div></div>
+                <div className="stat stat--wishes"><div className="stat__num">{wishes.length}</div><div className="stat__label">Deseos</div></div>
             </div>
         </div>
     );
@@ -495,22 +615,39 @@ function Exportar() {
         setMessage("✅ Exportado");
     };
     return (
-        <div style={{ padding: "20px", maxWidth: "500px", margin: "0 auto", textAlign: "center" }}>
-            <h2>📤 Exportar</h2>
-            <button onClick={exportData} style={{ padding: "12px 25px", background: "#667eea", color: "#fff", border: "none", borderRadius: "10px", cursor: "pointer", fontWeight: "bold" }}>📥 Descargar Backup</button>
-            {message && <p style={{ color: "#4CAF50" }}>{message}</p>}
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">📤 Exportar</h2>
+                <p className="page__sub">Tus datos son tuyos: descarga una copia cuando quieras.</p>
+            </header>
+            <div className="export-box">
+                <button onClick={exportData} className="btn btn--primary">📥 Descargar Backup</button>
+                {message && <p className="export-ok" role="status">{message}</p>}
+            </div>
         </div>
     );
 }
 
 function Notificaciones() {
-    const [permission, setPermission] = React.useState(Notification.permission);
-    const requestPermission = async () => { const r = await Notification.requestPermission(); setPermission(r); };
+    const [permission, setPermission] = React.useState(permisoNotificaciones);
+    const requestPermission = async () => { const r = await pedirPermisoNotificaciones(); setPermission(r); };
+    const state = permission === "granted" ? "ok" : permission === "denied" ? "no" : "wait";
+    const soportado = permission !== "unsupported";
     return (
-        <div style={{ padding: "20px", maxWidth: "500px", margin: "0 auto", textAlign: "center" }}>
-            <h2>🔔 Notificaciones</h2>
-            <p>Estado: {permission === "granted" ? "✅ Permitido" : permission === "denied" ? "❌ Denegado" : "⚠️ Sin decidir"}</p>
-            {permission !== "granted" && <button onClick={requestPermission} style={{ padding: "10px 20px", background: "#667eea", color: "#fff", border: "none", borderRadius: "5px", cursor: "pointer" }}>Solicitar permiso</button>}
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">🔔 Notificaciones</h2>
+                <p className="page__sub">Pardo te avisa cuando toca, si tú le dejas.</p>
+            </header>
+            <div className="panel" style={{ textAlign: "center" }}>
+                <p style={{ margin: "0 0 14px" }}>
+                    <span className={"status-pill is-" + state}>
+                        {permission === "granted" ? "✅ Permitido" : permission === "denied" ? "❌ Denegado" : permission === "unsupported" ? "🚫 No disponible" : "⚠️ Sin decidir"}
+                    </span>
+                </p>
+                {!soportado && <p className="page__sub">Este navegador no admite notificaciones del sistema.</p>}
+                {soportado && permission !== "granted" && <button onClick={requestPermission} className="btn btn--primary">Solicitar permiso</button>}
+            </div>
         </div>
     );
 }
@@ -522,12 +659,15 @@ function DarkModeToggle({ darkMode, setDarkMode }) {
 function Idiomas({ darkMode }) {
     const [lang, setLang] = React.useState(localStorage.getItem("pardo_lang") || "es");
     return (
-        <div style={{ padding: "20px", textAlign: "center" }}>
-            <h2>🌍 Idiomas</h2>
-            <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
-                <button onClick={() => { setLang("es"); localStorage.setItem("pardo_lang", "es"); }}>ES</button>
-                <button onClick={() => { setLang("en"); localStorage.setItem("pardo_lang", "en"); }}>EN</button>
-                <button onClick={() => { setLang("fr"); localStorage.setItem("pardo_lang", "fr"); }}>FR</button>
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">🌍 Idiomas</h2>
+                <p className="page__sub">Elige el idioma de la interfaz.</p>
+            </header>
+            <div className="center-row">
+                <button onClick={() => { setLang("es"); localStorage.setItem("pardo_lang", "es"); }} className={"btn " + (lang === "es" ? "btn--primary" : "btn--soft")} aria-pressed={lang === "es"}>🇪🇸 ES</button>
+                <button onClick={() => { setLang("en"); localStorage.setItem("pardo_lang", "en"); }} className={"btn " + (lang === "en" ? "btn--primary" : "btn--soft")} aria-pressed={lang === "en"}>🇬🇧 EN</button>
+                <button onClick={() => { setLang("fr"); localStorage.setItem("pardo_lang", "fr"); }} className={"btn " + (lang === "fr" ? "btn--primary" : "btn--soft")} aria-pressed={lang === "fr"}>🇫🇷 FR</button>
             </div>
         </div>
     );
@@ -549,10 +689,17 @@ function Pomodoro() {
         }
     }, [running, minutes, seconds]);
     return (
-        <div style={{ textAlign: "center" }}>
-            <h2>🍅 Pomodoro</h2>
-            <div style={{ fontSize: "60px" }}>{String(minutes).padStart(2,"0")}:{String(seconds).padStart(2,"0")}</div>
-            <button onClick={() => setRunning(!running)}>{running ? "Pausar" : "Iniciar"}</button>
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">🍅 Pomodoro</h2>
+                <p className="page__sub">25 minutos de foco, luego respiras.</p>
+            </header>
+            <div className="panel timer">
+                <div className="timer__value" aria-live="polite">{String(minutes).padStart(2,"0")}:{String(seconds).padStart(2,"0")}</div>
+                <div className="timer__actions">
+                    <button onClick={() => setRunning(!running)} className={"btn " + (running ? "btn--soft" : "btn--primary")}>{running ? "⏸ Pausar" : "▶️ Iniciar"}</button>
+                </div>
+            </div>
         </div>
     );
 }
@@ -561,11 +708,26 @@ function Compras() {
     const [items, setItems] = useLocalStorage("pardo_compras", []);
     const [newItem, setNewItem] = React.useState("");
     return (
-        <div style={{ padding: "20px" }}>
-            <h2>🛒 Compras</h2>
-            <input value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder="Producto" />
-            <button onClick={() => { if (newItem) { setItems([...items, { id: Date.now(), name: newItem, done: false }]); setNewItem(""); } }}>+</button>
-            {items.map(i => <div key={i.id}>{i.name} <button onClick={() => setItems(items.filter(x => x.id !== i.id))}>X</button></div>)}
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">🛒 Compras</h2>
+                <p className="page__sub">Que no se te olvide nada en la nevera.</p>
+            </header>
+            <div className="panel">
+                <div className="inline-form inline-form--flush">
+                    <input value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder="Producto" className="input input--light" aria-label="Nuevo producto" />
+                    <button onClick={() => { if (newItem) { setItems([...items, { id: Date.now(), name: newItem, done: false }]); setNewItem(""); } }} className="btn btn--primary btn--add">➕ Añadir</button>
+                </div>
+            </div>
+            <div className="stack-top">
+                {items.length === 0 && <p className="empty">La lista está vacía.</p>}
+                {items.map(i => (
+                    <div key={i.id} className="task-row">
+                        <span className="task-row__text">{i.name}</span>
+                        <button onClick={() => setItems(items.filter(x => x.id !== i.id))} className="task-row__del" aria-label={"Eliminar " + i.name}>🗑️</button>
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }
@@ -575,12 +737,27 @@ function Contactos() {
     const [name, setName] = React.useState("");
     const [phone, setPhone] = React.useState("");
     return (
-        <div style={{ padding: "20px" }}>
-            <h2>📇 Contactos</h2>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre" />
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Telefono" />
-            <button onClick={() => { if (name) { setContacts([...contacts, { id: Date.now(), name, phone }]); setName(""); setPhone(""); } }}>+</button>
-            {contacts.map(c => <div key={c.id}>{c.name} {c.phone} <button onClick={() => setContacts(contacts.filter(x => x.id !== c.id))}>X</button></div>)}
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">📇 Contactos</h2>
+                <p className="page__sub">Los números que de verdad importan.</p>
+            </header>
+            <div className="panel">
+                <div className="inline-form inline-form--flush">
+                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre" className="input input--light" aria-label="Nombre" />
+                    <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Telefono" className="input input--light" aria-label="Teléfono" />
+                    <button onClick={() => { if (name) { setContacts([...contacts, { id: Date.now(), name, phone }]); setName(""); setPhone(""); } }} className="btn btn--primary btn--add">➕ Añadir</button>
+                </div>
+            </div>
+            <div className="stack-top">
+                {contacts.length === 0 && <p className="empty">Sin contactos todavía.</p>}
+                {contacts.map(c => (
+                    <div key={c.id} className="task-row">
+                        <span className="task-row__text">{c.name} <span style={{ color: "#7f96b8" }}>{c.phone}</span></span>
+                        <button onClick={() => setContacts(contacts.filter(x => x.id !== c.id))} className="task-row__del" aria-label={"Eliminar " + c.name}>🗑️</button>
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }
@@ -593,12 +770,18 @@ function Calculadora() {
         setDisplay(display === "0" ? btn : display + btn);
     };
     const buttons = ["7","8","9","/","4","5","6","*","1","2","3","-","0",".","=","+","C"];
+    const keyClass = (b) => "calc__key" + (["/", "*", "-", "+"].includes(b) ? " calc__key--op" : "") + (b === "=" ? " calc__key--eq" : "");
     return (
-        <div style={{ padding: "20px" }}>
-            <h2>🔢 Calculadora</h2>
-            <div style={{ fontSize: "28px" }}>{display}</div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "8px" }}>
-                {buttons.map(btn => <button key={btn} onClick={() => press(btn)}>{btn}</button>)}
+        <div className="page page--narrow">
+            <header className="page__head">
+                <h2 className="page__title">🔢 Calculadora</h2>
+                <p className="page__sub">Para cuentas rápidas sin salir de la agenda.</p>
+            </header>
+            <div className="panel calc">
+                <div className="calc__display" aria-live="polite">{display}</div>
+                <div className="calc__keys">
+                    {buttons.map(btn => <button key={btn} onClick={() => press(btn)} className={keyClass(btn)}>{btn}</button>)}
+                </div>
             </div>
         </div>
     );
@@ -682,13 +865,12 @@ function MainApp({ user, logout }) {
         { path: "/temas", icon: "🎨", name: "Temas" },
         { path: "/asistente", icon: "🤖", name: "IA" }
     ];
-    const bg = darkMode ? "#1a1a2e" : "#f5f5f5";
-    const textColor = darkMode ? "#fff" : "#333";
     return (
-        <div style={{ minHeight: "100vh", background: bg, fontFamily: "Arial", display: "flex", flexDirection: "column" }}>
+        <div className={"app-shell" + (darkMode ? " app-shell--dark" : "")}>
+            <FondoAnime />
             <SplashScreen />
-            <Navigation user={user} logout={logout} darkMode={darkMode} />
-            <div style={{ flex: 1, padding: "20px" }}>
+            <Navigation user={user} logout={logout} darkMode={darkMode} setDarkMode={setDarkMode} />
+            <div className="app-main">
                 <Routes>
                     <Route path="/" element={<Home user={user} darkMode={darkMode} />} />
                     <Route path="/calendario" element={<Calendario />} />
@@ -717,6 +899,8 @@ function MainApp({ user, logout }) {
                     <Route path="/terminos" element={<Terminos darkMode={darkMode} />} />
                     <Route path="/temas" element={<Temas darkMode={darkMode} />} />
                     <Route path="/asistente" element={<Asistente darkMode={darkMode} />} />
+                    <Route path="/instalar" element={<InstalarApp />} />
+                    <Route path="/proyecto" element={<Proyecto />} />
                     <Route path="/recuperar" element={<RecuperarPassword darkMode={darkMode} />} />
                     <Route path="/dashboard" element={<DashboardAvanzado darkMode={darkMode} />} />
                     <Route path="/rachas" element={<Rachas darkMode={darkMode} />} />
@@ -731,13 +915,14 @@ function MainApp({ user, logout }) {
 }
 function App() {
     const { user, logout, loading } = useAuth();
-    if (loading) return <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", fontSize: "60px" }}>🐕</div>;
+    if (loading) return <div className="loading-screen"><span className="loading-mascot" aria-hidden="true">🐕</span> Cargando Pardo...</div>;
     return (
         <Router>
             <Routes>
                 <Route path="/invitado" element={<InvitadoRedirect />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/registro" element={<Register />} />
+                <Route path="/registro" element={<RegistroRetirado />} />
+                <Route path="/recuperar" element={<RecuperarPassword />} />
                 <Route path="/*" element={user ? <MainApp user={user} logout={logout} /> : <Login />} />
             </Routes>
         </Router>
