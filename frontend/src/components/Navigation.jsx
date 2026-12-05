@@ -26,7 +26,9 @@ const CATEGORIAS = [
       { path: "/calendario", icon: "📅", name: "Calendario" },
       { path: "/habitos", icon: "✅", name: "Hábitos" },
       { path: "/recordatorios", icon: "⏰", name: "Recordatorios" },
-      { path: "/compras", icon: "🛒", name: "Compras" }
+      { path: "/compras", icon: "🛒", name: "Compras" },
+      { path: "/cocina", icon: "🍳", name: "Cocina" },
+      { path: "/proyectos", icon: "📋", name: "Proyectos" }
     ]
   },
   {
@@ -38,7 +40,19 @@ const CATEGORIAS = [
       { path: "/diario", icon: "📔", name: "Diario" },
       { path: "/notas", icon: "📝", name: "Notas" },
       { path: "/deseos", icon: "⭐", name: "Deseos" },
-      { path: "/frases", icon: "💬", name: "Frases" }
+      { path: "/frases", icon: "💬", name: "Frases" },
+      { path: "/viajes", icon: "✈️", name: "Viajes y deseos" }
+    ]
+  },
+  {
+    id: "salon",
+    name: "Salón",
+    icon: "✂️",
+    desc: "Peluquería y negocio",
+    items: [
+      { path: "/peluqueria", icon: "✂️", name: "Peluquería Pro" },
+      { path: "/salon", icon: "💼", name: "Caja y stock" },
+      { path: "/lookbook", icon: "✨", name: "Lookbook" }
     ]
   },
   {
@@ -62,7 +76,8 @@ const CATEGORIAS = [
       { path: "/contactos", icon: "📇", name: "Contactos" },
       { path: "/servicios", icon: "🔗", name: "Servicios" },
       { path: "/juego", icon: "🎮", name: "Atrapa a Pardo" },
-      { path: "/asistente", icon: "🤖", name: "Asistente" }
+      { path: "/musica", icon: "🎵", name: "Estudio de música" },
+      { path: "/asistente", icon: "🤖", name: "Pardo IA" }
     ]
   },
   {

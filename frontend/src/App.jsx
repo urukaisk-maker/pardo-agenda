@@ -18,6 +18,13 @@ import Temas from "./components/Temas";
 import Asistente from "./components/Asistente";
 import InstalarApp from "./components/InstalarApp";
 import Proyecto from "./components/Proyecto";
+import Peluqueria from "./components/Peluqueria";
+import Salon from "./components/Salon";
+import Cocina from "./components/Cocina";
+import Viajes from "./components/Viajes";
+import Proyectos from "./components/Proyectos";
+import Lookbook from "./components/Lookbook";
+import Musica from "./components/Musica";
 import Navigation from "./components/Navigation";
 import FondoAnime from "./components/FondoAnime";
 import { permisoNotificaciones, pedirPermisoNotificaciones, mostrarNotificacion } from "./utils/notificaciones";
@@ -901,6 +908,13 @@ function MainApp({ user, logout }) {
                     <Route path="/asistente" element={<Asistente darkMode={darkMode} />} />
                     <Route path="/instalar" element={<InstalarApp />} />
                     <Route path="/proyecto" element={<Proyecto />} />
+                    <Route path="/peluqueria" element={<Peluqueria />} />
+                    <Route path="/salon" element={<Salon />} />
+                    <Route path="/cocina" element={<Cocina />} />
+                    <Route path="/viajes" element={<Viajes />} />
+                    <Route path="/proyectos" element={<Proyectos />} />
+                    <Route path="/lookbook" element={<Lookbook />} />
+                    <Route path="/musica" element={<Musica />} />
                     <Route path="/recuperar" element={<RecuperarPassword darkMode={darkMode} />} />
                     <Route path="/dashboard" element={<DashboardAvanzado darkMode={darkMode} />} />
                     <Route path="/rachas" element={<Rachas darkMode={darkMode} />} />
