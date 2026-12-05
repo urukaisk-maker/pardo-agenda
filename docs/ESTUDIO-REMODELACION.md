@@ -360,6 +360,20 @@ tus imágenes nuevas. Es el tramo con más impacto visual y el de menor riesgo t
   `standalone`, iOS y app de escritorio; instrucciones por sistema y resumen de los
   instaladores nativos. Sustituye al botón incrustado en la portada (código duplicado).
 
+### ✅ Sidebar plegado y con luces
+- Las seis categorías arrancan **cerradas**; sólo se abre la de la página en la que estás
+  (y se abre sola al navegar por cualquier enlace o atajo).
+- Cabeceras con **barra de neón**, icono en badge luminoso, barrido de luz animado y
+  estado encendido + pulso en la categoría activa. Antes eran texto de 10 px en gris bajo.
+
+### ✅ Fuera el registro · dentro el proyecto
+- Retirado el formulario de registro y su ruta: **la app entra en modo local sin cuenta**
+  (`/registro` redirige a `/proyecto`). En la pantalla de acceso, «Entrar sin registro» pasa
+  a ser la acción principal.
+- Nueva página **`/proyecto`** (también en el sidebar): qué es Pardo Agenda, pilares,
+  tecnología, privacidad en cuatro preguntas y autoría. Sustituye al registro como
+  presentación del proyecto.
+
 ### ⏭️ Siguiente
 - Pulido: foco accesible, contraste, revisión a 375 px, capturas para el README.
 - Fase 6 de arreglos técnicos (ver §5) uno por commit.

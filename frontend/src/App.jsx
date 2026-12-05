@@ -17,6 +17,7 @@ import LogrosAvanzados from "./components/LogrosAvanzados";
 import Temas from "./components/Temas";
 import Asistente from "./components/Asistente";
 import InstalarApp from "./components/InstalarApp";
+import Proyecto from "./components/Proyecto";
 import Navigation from "./components/Navigation";
 import FondoAnime from "./components/FondoAnime";
 import { permisoNotificaciones, pedirPermisoNotificaciones, mostrarNotificacion } from "./utils/notificaciones";
@@ -137,12 +138,12 @@ function Login() {
                         <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" autoComplete="current-password" required />
                         <button type="submit" className="btn btn--primary auth-submit">Entrar</button>
                     </form>
+                    <button onClick={loginAsGuest} className="btn btn--primary auth-guest">🚀 Entrar sin registro</button>
                     <p className="auth-links">
-                        <Link to="/registro">Registrarse</Link>
+                        <Link to="/proyecto">📖 Qué es Pardo Agenda</Link>
                         <span aria-hidden="true">·</span>
                         <Link to="/recuperar">¿Olvidaste tu contraseña?</Link>
                     </p>
-                    <button onClick={loginAsGuest} className="btn btn--ghost auth-guest">👤 Probar como invitado</button>
                     <p className="auth-note">Al continuar aceptas los términos de uso y la política de privacidad.</p>
                 </div>
             </div>
@@ -161,46 +162,14 @@ function InvitadoRedirect() {
     return <div className="loading-screen"><span className="loading-mascot" aria-hidden="true">🐕</span> Entrando como invitado...</div>;
 }
 
-function Register() {
-    const { register } = useAuth();
+/* El registro se ha retirado: la app entra en modo local sin cuenta.
+   Si alguien llega con un enlace antiguo /registro, se le lleva al proyecto. */
+function RegistroRetirado() {
     const navigate = useNavigate();
-    const [username, setUsername] = React.useState("");
-    const [email, setEmail] = React.useState("");
-    const [password, setPassword] = React.useState("");
-    const [error, setError] = React.useState("");
-    const submit = async (e) => { e.preventDefault(); const r = await register(username, email, password); if (r.success) navigate("/"); else setError(r.error); };
-    return (
-        <div className="auth-screen auth-screen--registro">
-            <FondoAnime />
-            <div className="auth-bg" aria-hidden="true" />
-            <div className="auth-veil" aria-hidden="true" />
-            <div className="petals" aria-hidden="true">
-                {Array.from({ length: 8 }).map((_, i) => <span key={i} className="petal" />)}
-            </div>
-            <div className="auth-layout">
-                <section className="auth-hero">
-                    <p className="auth-eyebrow">◆ Nuevo comienzo</p>
-                    <h1 className="auth-hero__title">Únete <span>a la manada</span></h1>
-                    <p className="auth-hero__text">Crea tu cuenta y empieza hoy: tareas, hábitos, diario y recompensas. Pardo te estará esperando en la azotea.</p>
-                </section>
-                <div className="auth-card">
-                    <div className="auth-brand">
-                        <span className="auth-logo" aria-hidden="true">📝</span>
-                        <h2 className="auth-title">Registro<small>Pardo Agenda</small></h2>
-                    </div>
-                    {error && <p className="auth-error" role="alert">{error}</p>}
-                    <form onSubmit={submit} className="auth-form">
-                        <input className="input" type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Usuario" autoComplete="username" required />
-                        <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" required />
-                        <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" autoComplete="new-password" required />
-                        <button type="submit" className="btn btn--primary auth-submit">Crear cuenta</button>
-                    </form>
-                    <p className="auth-links"><Link to="/login">Ya tengo cuenta</Link></p>
-                    <p className="auth-note">Tus datos se guardan en tu cuenta y puedes exportarlos cuando quieras.</p>
-                </div>
-            </div>
-        </div>
-    );
+    React.useEffect(() => {
+        navigate("/proyecto", { replace: true });
+    }, [navigate]);
+    return <div className="loading-screen"><span className="loading-mascot" aria-hidden="true">🐕</span> Te llevo al proyecto…</div>;
 }
 
 // ============ FOOTER ============
@@ -931,6 +900,7 @@ function MainApp({ user, logout }) {
                     <Route path="/temas" element={<Temas darkMode={darkMode} />} />
                     <Route path="/asistente" element={<Asistente darkMode={darkMode} />} />
                     <Route path="/instalar" element={<InstalarApp />} />
+                    <Route path="/proyecto" element={<Proyecto />} />
                     <Route path="/recuperar" element={<RecuperarPassword darkMode={darkMode} />} />
                     <Route path="/dashboard" element={<DashboardAvanzado darkMode={darkMode} />} />
                     <Route path="/rachas" element={<Rachas darkMode={darkMode} />} />
@@ -951,7 +921,7 @@ function App() {
             <Routes>
                 <Route path="/invitado" element={<InvitadoRedirect />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/registro" element={<Register />} />
+                <Route path="/registro" element={<RegistroRetirado />} />
                 <Route path="/recuperar" element={<RecuperarPassword />} />
                 <Route path="/*" element={user ? <MainApp user={user} logout={logout} /> : <Login />} />
             </Routes>

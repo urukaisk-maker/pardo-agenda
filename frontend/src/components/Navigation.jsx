@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { NavLink, Link, useNavigate } from "react-router-dom";
+import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 
 /* ============================================================================
    Categorías de la agenda (solo rutas que existen de verdad)
@@ -71,6 +71,7 @@ const CATEGORIAS = [
     icon: "⚙️",
     desc: "Ajustes y datos",
     items: [
+      { path: "/proyecto", icon: "📖", name: "El proyecto" },
       { path: "/temas", icon: "🎨", name: "Temas" },
       { path: "/idiomas", icon: "🌍", name: "Idiomas" },
       { path: "/exportar", icon: "📤", name: "Exportar datos" },
@@ -87,6 +88,16 @@ const CATEGORIAS = [
 
 const TODAS = CATEGORIAS.flatMap(c => c.items);
 
+/* A qué categoría pertenece una ruta (para abrir sólo esa al entrar) */
+function categoriaDeRuta(ruta) {
+  const exacta = CATEGORIAS.find(c => c.items.some(i => i.path === ruta));
+  if (exacta) return exacta.id;
+  const porPrefijo = CATEGORIAS.find(c =>
+    c.items.some(i => i.path !== "/" && ruta.startsWith(i.path))
+  );
+  return porPrefijo ? porPrefijo.id : null;
+}
+
 function leerResumen() {
   try {
     const xp = parseInt(localStorage.getItem("pardo_xp") || "0", 10);
@@ -101,8 +112,13 @@ function leerResumen() {
 }
 
 function Navigation({ user, logout, darkMode, setDarkMode }) {
+  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [abiertos, setAbiertos] = useState(() => CATEGORIAS.map(c => c.id));
+  /* Al entrar, todas las categorías plegadas salvo la de la página actual */
+  const [abiertos, setAbiertos] = useState(() => {
+    const activa = categoriaDeRuta(location.pathname);
+    return activa ? [activa] : [];
+  });
   const [searchTerm, setSearchTerm] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [showSearch, setShowSearch] = useState(false);
@@ -110,6 +126,11 @@ function Navigation({ user, logout, darkMode, setDarkMode }) {
   const [resumen] = useState(leerResumen);
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const activa = categoriaDeRuta(location.pathname);
+    if (activa) setAbiertos(a => (a.includes(activa) ? a : [...a, activa]));
+  }, [location.pathname]);
 
   const toggleCategoria = (id) => {
     setAbiertos(a => (a.includes(id) ? a.filter(x => x !== id) : [...a, id]));
@@ -281,12 +302,21 @@ function Navigation({ user, logout, darkMode, setDarkMode }) {
         <nav className="sidebar__nav">
           {CATEGORIAS.map(cat => {
             const abierta = abiertos.includes(cat.id);
+            const activa = categoriaDeRuta(location.pathname) === cat.id;
             return (
-              <section key={cat.id} className="sidebar__group">
+              <section
+                key={cat.id}
+                className={
+                  "sidebar__group" +
+                  (abierta ? " sidebar__group--abierta" : "") +
+                  (activa ? " sidebar__group--activa" : "")
+                }
+              >
                 <button
                   onClick={() => toggleCategoria(cat.id)}
                   className="sidebar__group-title"
                   aria-expanded={abierta}
+                  title={cat.desc}
                 >
                   <span className="sidebar__group-icon" aria-hidden="true">{cat.icon}</span>
                   <span className="sidebar__group-name">{cat.name}</span>
