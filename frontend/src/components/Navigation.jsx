@@ -337,6 +337,7 @@ function Navigation({ user, logout, darkMode, setDarkMode }) {
                 >
                   <span className="sidebar__group-icon" aria-hidden="true">{cat.icon}</span>
                   <span className="sidebar__group-name">{cat.name}</span>
+                  <span className="sidebar__group-count" aria-hidden="true">{cat.items.length}</span>
                   <span className="sidebar__chevron" aria-hidden="true">{abierta ? "▾" : "▸"}</span>
                 </button>
                 {abierta && (

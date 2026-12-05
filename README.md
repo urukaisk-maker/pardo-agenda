@@ -1,132 +1,105 @@
-# 🐕 Pardo Agenda v5.2
+# 🐕 Pardo Agenda · Anime Azul
 
-Tu mascota virtual te ayuda a organizarte
+Agenda personal con mascota, sin registro obligatorio y con todos tus datos en tu equipo.
+Estética anime en azul noche, con fondo animado de pétalos, estrellas y aurora.
 
-## 📋 Descripción
+> Hecha por Manuel Casimiro Carrasco · Reus, Tarragona.
 
-Pardo Agenda es una aplicación web completa de organización personal con mascota virtual interactiva. Incluye calendario, diario, hábitos, notas, deseos, frases, estadísticas, logros, notificaciones push reales, sincronización con PostgreSQL y mucho más.
+---
 
-## 🚀 Características
+## ✨ Qué la hace distinta
 
-### 🔐 Autenticación
-- Registro y login con JWT
-- Recuperación de contraseña
-- PostgreSQL para persistencia
+- **No hay registro.** Al abrir, la app te pide tu nombre y entra en modo local. Nada de correos, contraseñas ni cuentas en la nube. Tu nombre aparece en el saludo, en el menú y en el título de la ventana.
+- **Todo se guarda en tu equipo** (`localStorage` + `IndexedDB`). Funciona sin conexión.
+- **Fondo animado de anime** en 8 capas CSS, con interruptor propio en Temas y respeto por `prefers-reduced-motion`.
+- **Sidebar de 7 categorías / 38 secciones**, plegado, con luces de neón y buscador (`Ctrl+K`).
+- **App de escritorio** para Windows, Linux y macOS (Electron), además de PWA instalable.
 
-### 📅 Organización
-- Calendario con tareas por fecha
-- Hábitos con rastreador semanal
-- Notas con 12 colores e imágenes
-- Lista de deseos con categorías
-- Recordatorios con hora programada
+---
 
-### 📔 Personal
-- Diario con moods y gráfico
-- Sistema de logros (7 niveles + 12 logros)
-- Frases motivacionales
-- Rachas diarias y heatmap de actividad
-- Multi-idioma (ES/EN/FR)
+## 🧩 Secciones
 
-### 🔧 Herramientas
-- Pomodoro
-- Lista de compras
-- Contactos
-- Calculadora
-- Enlaces útiles
-- Asistente IA con sugerencias
+| Categoría | Incluye |
+|---|---|
+| 🏠 **Panel** | Hoy (saludo + resumen del día), Dashboard, Rachas, Mi progreso |
+| 📋 **Organización** | Calendario, Hábitos, Recordatorios, Compras, **Cocina**, **Proyectos** |
+| 🌙 **Personal** | Diario, Notas, Deseos, Frases, **Viajes y deseos** |
+| ✂️ **Salón** | **Peluquería Pro** (fichas, mezcla, INCI, temporizadores), **Caja y stock** (CSV, alertas), **Lookbook** |
+| 🏆 **Progreso** | Logros, Estadísticas |
+| 🔧 **Herramientas** | Pomodoro, Calculadora, Contactos, Servicios, Atrapa a Pardo, **Estudio de música**, **Pardo IA** |
+| ⚙️ **Sistema** | El proyecto, Temas, Idiomas, Exportar, Notificaciones, Push, Instalar app, Diagnóstico, Administración, Privacidad, Términos |
 
-### 📊 Datos
-- Dashboard con gráficos
-- Estadísticas de productividad
-- Exportar/Importar JSON
-- Notificaciones push reales (Web Push API)
-- Sincronización en la nube con PostgreSQL
+**Pardo IA** responde sobre colorimetría, capilar, INCI, cocina, organización, caja, viajes y visagismo **sin claves de API y sin enviar nada a internet**.
 
-### 🎨 Personalización
-- 6 temas de color
-- Modo oscuro
-- Splash screen
-
-### 📱 PWA
-- Instalable en móvil
-- Service Worker con soporte push
-- Funcionamiento offline
-
-### 🔒 Privacidad
-- CookieBanner RGPD
-- Política de privacidad
-- Términos de uso
-
-### 🎮 Extra
-- Mini-juego "Atrapa a Pardo"
-- Spotify integrado
-- Menú móvil con categorías
+---
 
 ## 🛠️ Tecnologías
 
-- **Frontend:** React 18, React Router, Context API
-- **Backend:** Node.js, Express, JWT, bcryptjs, web-push
-- **Base de datos:** PostgreSQL 16
-- **Contenedores:** Docker Compose
-- **Caché:** Redis
-- **PWA:** Service Worker + Manifest + Push API
+- **Frontend:** React, React Router, CSS propio (sin Tailwind), Service Worker + PWA.
+- **Escritorio:** Electron + `electron-builder` (NSIS, DMG, AppImage, DEB).
+- **Backend opcional:** Node.js + Express + PostgreSQL + Redis (Docker Compose), solo para quien quiera cuenta en la nube.
+- **Datos locales:** `localStorage` para la app, `IndexedDB` para los audios.
 
-## 📦 Instalación
+---
+
+## 🚀 Uso rápido
+
+### Navegador
 
 ```bash
 git clone https://github.com/urukaisk-maker/pardo-agenda.git
 cd pardo-agenda
+./scripts/dev-local.sh        # http://localhost:3000
+```
+
+### App de escritorio
+
+```bash
+./scripts/desktop-local.sh         # compila el frontend, instala Electron y abre
+./scripts/desktop-local.sh dist:linux   # AppImage + .deb
+```
+
+Guía completa: **[docs/ESCRITORIO.md](docs/ESCRITORIO.md)**
+
+### Stack completo con Docker
+
+```bash
 docker compose up -d --build
 ```
 
-### 💻 Desarrollo local (Garuda / Arch / cualquier Linux)
+Instalación local paso a paso (Garuda/Arch y otras distros): **[docs/INSTALACION-LOCAL.md](docs/INSTALACION-LOCAL.md)**
 
-```bash
-./scripts/dev-local.sh          # frontend con recarga en caliente -> http://localhost:3000
-./scripts/dev-local.sh docker   # todo el stack con Docker Compose
-```
+---
 
-Guía completa paso a paso (requisitos, Postgres, variables, problemas típicos):
-**[docs/INSTALACION-LOCAL.md](docs/INSTALACION-LOCAL.md)**
+## ⌨️ Atajos
 
-### 🖥️ App de escritorio (Windows · Linux · macOS)
+| Atajo | Acción |
+|---|---|
+| `Ctrl+K` o `/` | Buscar sección |
+| `Ctrl+1…0` | Hoy, Calendario, Diario, Hábitos, Notas, Deseos, Logros, Frases, Estadísticas, Servicios |
 
-```bash
-cd frontend && npm install && npm run build
-cd ../desktop && npm install && npm start
-```
+---
 
-Instaladores para los tres sistemas: **[docs/ESCRITORIO.md](docs/ESCRITORIO.md)**
-(workflow de GitHub Actions incluido). La versión de escritorio **no pide registro**.
+## 🔒 Privacidad
 
-### 🎨 Rediseño Anime Azul
+Sin registro no hay perfil que vender. Los datos viven en tu navegador o en la carpeta de la app:
+`~/.config/Pardo Agenda` (Linux) · `%APPDATA%\Pardo Agenda` (Windows) · `~/Library/Application Support/Pardo Agenda` (macOS).
+Puedes exportarlos en **Exportar datos** y borrarlos en cualquier momento.
+
+---
+
+## 🎨 Diseño
 
 - Estudio técnico y plan por fases: **[docs/ESTUDIO-REMODELACION.md](docs/ESTUDIO-REMODELACION.md)**
-- Tema: `frontend/src/styles/theme-anime.css` · Sistema de temas: `frontend/src/theme.js`
-- Ilustraciones: `frontend/src/assets/` (optimizadas) y `docs/imagenes/fuente/` (originales)
+- Tema: `frontend/src/styles/theme-anime.css` · Colores: `frontend/src/theme.js`
+- Ilustraciones: `frontend/src/assets/` · originales en `docs/imagenes/fuente/`
 
-## 🔑 Credenciales
+Paleta: noche `#04070f` · azul `#2f7bff` · cielo `#5fb8ff` · cian `#35e6ff` · sakura `#ff7ab8` · hielo `#eaf6ff`.
 
-```
-Email: admin@pardo.com
-Password: admin123
-```
+---
 
-## 🌐 URLs
+## 🌐 Enlaces
 
-- Frontend: https://pardo-agenda.netlify.app
-- Backend: https://pardo-backend-3fp6.onrender.com
 - Repositorio: https://github.com/urukaisk-maker/pardo-agenda
-
-## 👨‍💻 Desarrollador
-
-**Manuel Casimiro Carrasco**
-Desarrollador Web - Reus, Tarragona (España)
-
-- 🌐 [Portafolio](https://unique-biscochitos-31bcea.netlify.app/)
-- 💻 [Urukais KLick](https://thriving-otter-cc1e25.netlify.app/)
-- ✨ [Los Guardianes Silenciosos](https://rad-dolphin-182dfb.netlify.app/)
-
-## 📄 Licencia
-
-© 2026 Pardo Agenda - Todos los derechos reservados
+- Guía de escritorio: [docs/ESCRITORIO.md](docs/ESCRITORIO.md)
+- Instalación local: [docs/INSTALACION-LOCAL.md](docs/INSTALACION-LOCAL.md)

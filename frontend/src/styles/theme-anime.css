@@ -4197,6 +4197,216 @@ a {
     border-color: rgba(53, 230, 255, 0.5);
 }
 
+/* ------------------------------------- 12.g PULIDO FINAL Y DETALLES */
+/* Enlace de salto para teclado */
+.skip-link {
+    position: fixed;
+    top: -60px;
+    left: 12px;
+    z-index: 9999;
+    padding: 10px 16px;
+    border-radius: 0 0 12px 12px;
+    background: var(--pardo-cian);
+    color: #04101f;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+::selection {
+    background: rgba(53, 230, 255, 0.35);
+    color: #04101f;
+}
+
+/* Foco visible coherente en todo lo interactivo */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--pardo-cian);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+/* Cada página entra con un fundido corto al navegar */
+.page,
+.home {
+    animation: page-in 0.32s ease both;
+}
+
+@keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* --- portada ------------------------------------------------------------- */
+.home__date {
+    margin: 0 0 6px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #5d739a;
+}
+
+.app-shell--dark .home__date {
+    color: var(--pardo-niebla);
+}
+
+.home__mascot {
+    display: inline-block;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: clamp(58px, 10vw, 82px);
+    line-height: 1;
+    cursor: pointer;
+    filter: drop-shadow(0 14px 30px rgba(47, 123, 255, 0.5));
+    animation: floaty 4.6s ease-in-out infinite;
+    transition: transform 0.2s ease;
+}
+
+.home__mascot:hover {
+    transform: scale(1.06) rotate(-3deg);
+}
+
+.home__mascot:active {
+    transform: scale(0.94);
+}
+
+.home__bubble {
+    position: relative;
+    display: inline-block;
+    max-width: 40ch;
+    margin: 6px auto 2px;
+    padding: 10px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(53, 230, 255, 0.45);
+    background: rgba(9, 18, 40, 0.72);
+    color: #eaf6ff;
+    font-size: 13.5px;
+    line-height: 1.5;
+    box-shadow: 0 18px 34px -26px rgba(53, 230, 255, 0.9);
+    animation: page-in 0.28s ease both;
+}
+
+.home__bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    transform: rotate(45deg);
+    background: rgba(9, 18, 40, 0.72);
+    border-right: 1px solid rgba(53, 230, 255, 0.45);
+    border-bottom: 1px solid rgba(53, 230, 255, 0.45);
+}
+
+.home__accesos {
+    margin: 22px auto 8px;
+    max-width: 720px;
+}
+
+.home__accesos-title {
+    margin: 0 0 10px;
+    font-family: var(--fuente-display);
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #40587c;
+}
+
+.app-shell--dark .home__accesos-title {
+    color: var(--pardo-niebla);
+}
+
+/* --- contador por categoría en el sidebar -------------------------------- */
+.sidebar__group-count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: rgba(53, 230, 255, 0.14);
+    border: 1px solid rgba(53, 230, 255, 0.32);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-align: center;
+    color: #d9f4ff;
+}
+
+/* --- pantalla de carga --------------------------------------------------- */
+.loading-screen {
+    display: grid;
+    place-items: center;
+    gap: 14px;
+    min-height: 100vh;
+    padding: 40px;
+    background: var(--pardo-noche);
+    color: var(--pardo-hielo);
+    font-size: 15px;
+    text-align: center;
+}
+
+.loading-mascot {
+    display: block;
+    font-size: 52px;
+    animation: floaty 3.4s ease-in-out infinite;
+}
+
+/* --- responsive fino ----------------------------------------------------- */
+@media (max-width: 760px) {
+    .tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 4px;
+    }
+
+    .tab {
+        flex: 0 0 auto;
+    }
+}
+
+@media (max-width: 560px) {
+    .rejilla,
+    .kambios {
+        grid-template-columns: 1fr;
+    }
+
+    .totales {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .item {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .acciones {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .home__accesos .tools__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fila {
+        align-items: stretch;
+    }
+
+    .fila > .btn {
+        width: 100%;
+    }
+}
+
 /* ------------------------------------------------ 13. MOVIMIENTO REDUCIDO */
 @media (prefers-reduced-motion: reduce) {
     *,

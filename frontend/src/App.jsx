@@ -66,7 +66,6 @@ function AuthProvider({ children }) {
         }
         if (localStorage.getItem("pardo_guest") === "true") {
             setUser({ id: "guest", username: "invitado", email: "invitado@pardo.com" });
-        setLoading(false);
             setLoading(false);
             return;
         }
@@ -329,24 +328,75 @@ function Recordatorios() {
 }
 
 // ============ HOME ============
+const FRASES_PARDO = [
+    "¡Guau! Hoy también vamos a por todas.",
+    "He dormido en la azotea, pero por ti me levanto.",
+    "Un hábito marcado es una piedra menos en la mochila.",
+    "¿Ya has bebido agua? Yo sí. Mucha.",
+    "Si hoy sale mal, mañana tengo la cola más contenta.",
+    "He visto tus logros y estoy impresionado, en serio.",
+    "Descansa un rato: también se entrena durmiendo."
+];
+
 function Home({ user, darkMode }) {
     const [tasks] = useLocalStorage("pardo_calendar", {});
     const [habits] = useLocalStorage("pardo_habits", []);
     const [diary] = useLocalStorage("pardo_diary", []);
     const [xp] = React.useState(() => parseInt(localStorage.getItem("pardo_xp") || "0"));
-    const greeting = new Date().getHours() < 12 ? "Buenos días" : new Date().getHours() < 20 ? "Buenas tardes" : "Buenas noches";
+    const [racha] = React.useState(() => parseInt(localStorage.getItem("pardo_streak") || "0"));
+    const [frase, setFrase] = React.useState("");
     const nombre = useNombre();
+    const ahora = new Date();
+    const hora = ahora.getHours();
+    const greeting = hora < 12 ? "Buenos días" : hora < 20 ? "Buenas tardes" : "Buenas noches";
+    const fecha = ahora.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+    const hoy = ahora.getFullYear() + "-" + String(ahora.getMonth() + 1).padStart(2, "0") + "-" + String(ahora.getDate()).padStart(2, "0");
+    const tareasHoy = (tasks[hoy] || []).length;
+
+    const hablar = () => {
+        const indice = Math.floor(Math.random() * FRASES_PARDO.length);
+        setFrase(FRASES_PARDO[indice]);
+    };
+
     return (
         <div className="home">
-            <div className="home__mascot" aria-hidden="true">🐕</div>
+            <p className="home__date">{fecha}</p>
+            <button
+                type="button"
+                className="home__mascot"
+                onClick={hablar}
+                aria-label="Saludar a Pardo"
+                title="Dale a Pardo y te dice algo"
+            >
+                🐕
+            </button>
+            {frase && <p className="home__bubble" role="status">{frase}</p>}
             <h1 className="home__title">{greeting}, {nombre || user?.username}!</h1>
-            <p className="home__sub">Tienes {Object.keys(tasks).length} días con tareas, {habits.length} hábitos, {diary.length} diario | ⭐ {xp} XP</p>
+            <p className="home__sub">
+                {tareasHoy > 0
+                    ? "Hoy tienes " + tareasHoy + (tareasHoy === 1 ? " tarea" : " tareas") + " en el calendario."
+                    : "Hoy no hay tareas apuntadas: buen momento para inventarte una."}
+                {" "}Llevas {racha} días de racha y {xp} XP.
+            </p>
             <div className="home__stats">
                 <div className="stat stat--days"><div className="stat__num">{Object.keys(tasks).length}</div><div className="stat__label">Días</div></div>
                 <div className="stat stat--habits"><div className="stat__num">{habits.length}</div><div className="stat__label">Hábitos</div></div>
                 <div className="stat stat--diary"><div className="stat__num">{diary.length}</div><div className="stat__label">Diario</div></div>
                 <div className="stat stat--xp"><div className="stat__num">{xp}</div><div className="stat__label">XP</div></div>
             </div>
+
+            <section className="home__accesos">
+                <h2 className="home__accesos-title">Directo</h2>
+                <div className="tools__grid">
+                    <Link to="/calendario" className="tool"><span className="tool__icon">📅</span><span className="tool__name">Calendario</span></Link>
+                    <Link to="/habitos" className="tool"><span className="tool__icon">✅</span><span className="tool__name">Hábitos</span></Link>
+                    <Link to="/diario" className="tool"><span className="tool__icon">📔</span><span className="tool__name">Diario</span></Link>
+                    <Link to="/peluqueria" className="tool"><span className="tool__icon">✂️</span><span className="tool__name">Peluquería</span></Link>
+                    <Link to="/cocina" className="tool"><span className="tool__icon">🍳</span><span className="tool__name">Cocina</span></Link>
+                    <Link to="/asistente" className="tool"><span className="tool__icon">🤖</span><span className="tool__name">Pardo IA</span></Link>
+                </div>
+            </section>
+
             <ActivityHeatmap darkMode={darkMode} />
             <Link to="/progreso" className="btn btn--primary home__cta">📸 Ir a mi Progreso</Link>
             <Link to="/instalar" className="btn btn--soft home__cta">⬇️ Instalar la app</Link>
@@ -877,10 +927,11 @@ function MainApp({ user, logout }) {
     ];
     return (
         <div className={"app-shell" + (darkMode ? " app-shell--dark" : "")}>
+            <a href="#contenido" className="skip-link">Saltar al contenido</a>
             <FondoAnime />
             <SplashScreen />
             <Navigation user={user} logout={logout} darkMode={darkMode} setDarkMode={setDarkMode} />
-            <div className="app-main">
+            <div className="app-main" id="contenido" role="main">
                 <Routes>
                     <Route path="/" element={<Home user={user} darkMode={darkMode} />} />
                     <Route path="/calendario" element={<Calendario />} />
