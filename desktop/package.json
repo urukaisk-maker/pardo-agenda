@@ -23,24 +23,33 @@
     "productName": "Pardo Agenda",
     "copyright": "© 2026 Manuel Casimiro Carrasco",
     "directories": {
-      "buildResources": "build",
+      "buildResources": "resources",
       "output": "dist"
     },
     "files": [
       "main.js",
       "preload.js",
-      "build/icon.png"
+      "resources/icon.png"
     ],
     "extraResources": [
       {
         "from": "../frontend/build",
         "to": "app-build",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "icon": "build/icon.ico"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -51,13 +60,31 @@
       "shortcutName": "Pardo Agenda"
     },
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }, { "target": "zip", "arch": ["x64", "arm64"] }],
-      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.png",
       "category": "public.app-category.productivity"
     },
     "linux": {
-      "target": ["AppImage", "deb"],
-      "icon": "build/icon.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "resources/icon.png",
       "category": "Office",
       "synopsis": "Agenda personal con mascota",
       "description": "Pardo Agenda: calendario, hábitos, diario, notas y logros con un shiba que te acompaña. Funciona sin registro."

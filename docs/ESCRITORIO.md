@@ -21,21 +21,45 @@ Tecnología: **Electron** + el mismo build de React de la web. Un solo código, 
 
 ## 2. Probarlo en tu máquina (Linux/Garuda)
 
-Desde la raíz del repositorio:
+**Lo primero: comprueba que tienes la versión con escritorio.**
 
 ```bash
-# 1. Compilar el frontend (Electron sirve ese build)
-cd frontend
-npm install
-npm run build
+git log --oneline -1     # debe salir 84288c7 o posterior
+git pull origin arena/5477f59c-pardo-agenda
+ls desktop               # main.js  preload.js  package.json  resources
+```
 
-# 2. Arrancar la app de escritorio
-cd ../desktop
-npm install
+Si `desktop` no existe, estás en un commit antiguo: haz el `git pull`.
+
+Y luego, una sola orden desde la raíz del repo:
+
+```bash
+./scripts/desktop-local.sh
+```
+
+Hace todo: compila el frontend si falta, instala Electron y abre la ventana.
+Si cambias código del frontend: `./scripts/desktop-local.sh build`.
+
+### Si npm bloquea el `postinstall` de Electron
+
+npm moderno bloquea los *install scripts* y entonces Electron se queda sin binario
+(error típico: `Electron failed to install correctly`). El script lo intenta arreglar solo,
+pero si te sale el aviso:
+
+```
+npm warn install-scripts 2 packages had install scripts blocked...
+```
+
+haz:
+
+```bash
+cd desktop
+npm install-scripts approve electron
+npm rebuild electron
 npm start
 ```
 
-La primera vez `npm install` de `desktop` descarga Electron (~100 MB).
+La primera vez se descarga Electron (~100 MB).
 
 > Si cambias código del frontend, vuelve a ejecutar `npm run build` antes de `npm start`.
 > Para desarrollo con recarga en caliente sigue usando `./scripts/dev-local.sh` (navegador).
@@ -45,11 +69,16 @@ La primera vez `npm install` de `desktop` descarga Electron (~100 MB).
 ## 3. Generar los instaladores
 
 ```bash
-cd desktop
+./scripts/desktop-local.sh dist:linux   # AppImage + .deb
+./scripts/desktop-local.sh dist:win     # instalador .exe (NSIS)
+./scripts/desktop-local.sh dist:mac     # .dmg + .zip (x64 y Apple Silicon)
+```
 
-npm run dist:linux   # AppImage + .deb
-npm run dist:win     # instalador .exe (NSIS)
-npm run dist:mac     # .dmg + .zip (x64 y Apple Silicon)
+O a mano:
+
+```bash
+cd desktop
+npm run dist:linux
 ```
 
 Los archivos salen en `desktop/dist/`.
@@ -148,7 +177,10 @@ En el workflow, el valor se toma de la variable de repositorio `REACT_APP_API_UR
 | El `.exe` tarda en descargar | Electron + instalador pesan ~90 MB, es normal |
 | macOS dice “app dañada” | `xattr -cr "/Applications/Pardo Agenda.app"` |
 | Wayland raro | Añade `--ozone-platform=x11` |
-| Cambié el frontend y no se ve | Vuelve a compilar: `npm run build` en `frontend` |
+| Cambié el frontend y no se ve | `./scripts/desktop-local.sh build` |
+| `cd: ../desktop no existe` | Estás en un commit antiguo: `git pull origin arena/5477f59c-pardo-agenda` |
+| `Electron failed to install correctly` | `cd desktop && npm install-scripts approve electron && npm rebuild electron` |
+| Aviso de 77 vulnerabilidades en `npm install` | Vienen de `react-scripts` 5 (dependencias de desarrollo). No afectan al build ni al instalador. |
 
 ---
 
@@ -159,7 +191,7 @@ desktop/
 ├── main.js            # ventana + servidor estático local + menús
 ├── preload.js         # expone window.pardoDesktop (modo sin registro)
 ├── package.json       # electron-builder: win/mac/linux
-└── build/
+└── resources/         # (antes build/, chocaba con el .gitignore)
     ├── icon.png       # 1024×1024 (macOS/Linux)
     └── icon.ico       # Windows
 .github/workflows/desktop.yml   # compila los 3 instaladores en la nube
