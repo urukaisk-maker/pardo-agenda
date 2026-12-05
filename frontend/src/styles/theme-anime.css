@@ -4151,6 +4151,52 @@ a {
     border-color: var(--pardo-linea);
 }
 
+/* --------------------------------- 12.f NOMBRE OBLIGATORIO Y BIENVENIDA */
+.input--error {
+    border-color: rgba(255, 92, 122, 0.72);
+    box-shadow: 0 0 0 3px rgba(255, 92, 122, 0.16);
+}
+
+.auth-note--error {
+    color: #ffb3c1;
+    font-weight: 600;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.nombre-screen .auth-hero__title span {
+    color: var(--pardo-cian);
+    text-shadow: 0 0 22px rgba(53, 230, 255, 0.55);
+}
+
+.nombre-screen .auth-card {
+    border-top: 3px solid var(--pardo-cian);
+}
+
+.sidebar__edit {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid var(--pardo-linea);
+    background: rgba(95, 184, 255, 0.08);
+    font-size: 12px;
+    line-height: 1;
+    text-decoration: none;
+    transition: background var(--transicion), border-color var(--transicion);
+}
+
+.sidebar__edit:hover {
+    background: rgba(53, 230, 255, 0.2);
+    border-color: rgba(53, 230, 255, 0.5);
+}
+
 /* ------------------------------------------------ 13. MOVIMIENTO REDUCIDO */
 @media (prefers-reduced-motion: reduce) {
     *,

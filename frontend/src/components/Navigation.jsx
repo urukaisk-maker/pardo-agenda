@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
+import { useNombre } from "../utils/nombre";
 
 /* ============================================================================
    Categorías de la agenda (solo rutas que existen de verdad)
@@ -139,6 +140,7 @@ function Navigation({ user, logout, darkMode, setDarkMode }) {
   const [showSearch, setShowSearch] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [resumen] = useState(leerResumen);
+  const nombre = useNombre();
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
 
@@ -370,8 +372,9 @@ function Navigation({ user, logout, darkMode, setDarkMode }) {
             {darkMode ? "☀️ Modo día" : "🌙 Modo noche"}
           </button>
           <div className="sidebar__user">
-            <span className="sidebar__avatar" aria-hidden="true">👤</span>
-            <span className="sidebar__username" title={user?.username}>{user?.username}</span>
+            <span className="sidebar__avatar" aria-hidden="true">{nombre ? nombre.trim().charAt(0).toUpperCase() : "👤"}</span>
+            <span className="sidebar__username" title={nombre || user?.username}>{nombre || user?.username}</span>
+            <Link to="/nombre" className="sidebar__edit" title="Cambiar mi nombre" aria-label="Cambiar mi nombre">✏️</Link>
             <button onClick={logout} className="sidebar__logout">Salir</button>
           </div>
         </div>

@@ -396,6 +396,16 @@ Pardo mantiene su promesa de "sin registro y sin claves", así que todo se guard
 y Pardo IA responde con conocimiento fijo del proyecto. Si algún día se quiere nube, el punto
 de cambio es `frontend/src/utils/almacen.js`.
 
+### ✅ Nombre obligatorio antes de entrar
+- Primera pantalla (`Bienvenida`) pide el nombre; **no hay forma de saltarla**: el botón está
+  desactivado y al enviar en blanco sale el error.
+- Se guarda en `pardo_nombre` (localStorage) y aparece en el saludo de la portada, en el pie del
+  sidebar (con su inicial en el avatar), en el título de la ventana (`Pardo Agenda · Nombre`) y
+  en el menú lateral.
+- Se puede cambiar desde el lápiz del sidebar o en `/nombre`, con el mismo formulario precargado.
+- Validación: 2 a 28 caracteres y al menos una letra.
+- Al entrar por primera vez sin cuenta se activa el modo local automáticamente.
+
 ### ⏭️ Siguiente
 - Pulido: foco accesible, contraste, revisión a 375 px, capturas para el README.
 - Fase 6 de arreglos técnicos (ver §5) uno por commit.

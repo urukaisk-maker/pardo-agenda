@@ -25,6 +25,8 @@ import Viajes from "./components/Viajes";
 import Proyectos from "./components/Proyectos";
 import Lookbook from "./components/Lookbook";
 import Musica from "./components/Musica";
+import Bienvenida from "./components/Bienvenida";
+import { leerNombre, onNombreCambia, useNombre } from "./utils/nombre";
 import Navigation from "./components/Navigation";
 import FondoAnime from "./components/FondoAnime";
 import { permisoNotificaciones, pedirPermisoNotificaciones, mostrarNotificacion } from "./utils/notificaciones";
@@ -333,10 +335,11 @@ function Home({ user, darkMode }) {
     const [diary] = useLocalStorage("pardo_diary", []);
     const [xp] = React.useState(() => parseInt(localStorage.getItem("pardo_xp") || "0"));
     const greeting = new Date().getHours() < 12 ? "Buenos días" : new Date().getHours() < 20 ? "Buenas tardes" : "Buenas noches";
+    const nombre = useNombre();
     return (
         <div className="home">
             <div className="home__mascot" aria-hidden="true">🐕</div>
-            <h1 className="home__title">{greeting}, {user?.username}!</h1>
+            <h1 className="home__title">{greeting}, {nombre || user?.username}!</h1>
             <p className="home__sub">Tienes {Object.keys(tasks).length} días con tareas, {habits.length} hábitos, {diary.length} diario | ⭐ {xp} XP</p>
             <div className="home__stats">
                 <div className="stat stat--days"><div className="stat__num">{Object.keys(tasks).length}</div><div className="stat__label">Días</div></div>
@@ -915,6 +918,7 @@ function MainApp({ user, logout }) {
                     <Route path="/proyectos" element={<Proyectos />} />
                     <Route path="/lookbook" element={<Lookbook />} />
                     <Route path="/musica" element={<Musica />} />
+                    <Route path="/nombre" element={<EditarNombre />} />
                     <Route path="/recuperar" element={<RecuperarPassword darkMode={darkMode} />} />
                     <Route path="/dashboard" element={<DashboardAvanzado darkMode={darkMode} />} />
                     <Route path="/rachas" element={<Rachas darkMode={darkMode} />} />
@@ -927,9 +931,48 @@ function MainApp({ user, logout }) {
         </div>
     );
 }
+/* Cambiar el nombre desde dentro de la agenda */
+function EditarNombre() {
+    const navigate = useNavigate();
+    return (
+        <Bienvenida
+            editar
+            onListo={() => {
+                if (window.history.length > 1) navigate(-1);
+                else navigate("/");
+            }}
+        />
+    );
+}
+
 function App() {
-    const { user, logout, loading } = useAuth();
+    const { user, logout, loading, loginAsGuest } = useAuth();
+    const [nombre, setNombre] = React.useState(leerNombre);
+
+    React.useEffect(() => onNombreCambia(() => setNombre(leerNombre())), []);
+
+    React.useEffect(() => {
+        try {
+            document.title = nombre ? "Pardo Agenda · " + nombre : "Pardo Agenda";
+        } catch (e) { /* sin document */ }
+    }, [nombre]);
+
     if (loading) return <div className="loading-screen"><span className="loading-mascot" aria-hidden="true">🐕</span> Cargando Pardo...</div>;
+
+    /* El nombre es obligatorio: sin él no se entra */
+    if (!nombre) {
+        return (
+            <Router>
+                <Bienvenida
+                    onListo={() => {
+                        setNombre(leerNombre());
+                        if (!user && !localStorage.getItem("pardo_token")) loginAsGuest();
+                    }}
+                />
+            </Router>
+        );
+    }
+
     return (
         <Router>
             <Routes>
