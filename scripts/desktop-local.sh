@@ -5,6 +5,7 @@
 #  Uso:
 #     ./scripts/desktop-local.sh              arranca la app (instala/repara lo que falte)
 #     ./scripts/desktop-local.sh build        recompila el frontend y arranca
+#     ./scripts/desktop-local.sh sistema      abre con el Electron de pacman (sin descargar nada)
 #     ./scripts/desktop-local.sh repair       solo arregla la instalación de Electron
 #     ./scripts/desktop-local.sh info         muestra el diagnóstico del entorno
 #     ./scripts/desktop-local.sh dist:linux   genera AppImage + .deb
@@ -164,19 +165,33 @@ if [ "$MODO" = "repair" ]; then
     reparar_electron; exit $?
 fi
 
-ESTADO_ELECTRON=0
-electron_ok || { reparar_electron; ESTADO_ELECTRON=$?; }
-if [ "$ESTADO_ELECTRON" = 1 ]; then exit 1; fi
+# Abrir con el Electron de pacman aunque el de npm esté roto (arranque inmediato,
+# sin gastar 100 MB de descarga si no hace falta).
+abrir_con_sistema() {
+    local bin
+    bin="$(electron_del_sistema)" || return 1
+    amarillo "El Electron de npm no está descargado todavía; abro con $bin (paquete del sistema)."
+    echo "Para tener el binario local: ./scripts/desktop-local.sh repair"
+    exec "$bin" "$RAIZ/desktop"
+}
 
 case "$MODO" in
     start|build)
-        if [ "$ESTADO_ELECTRON" = 2 ]; then
-            SYSBIN="$(electron_del_sistema)"
-            verde "Abriendo Pardo Agenda con $SYSBIN ..."
-            exec "$SYSBIN" "$RAIZ/desktop"
+        if electron_ok; then
+            verde "Abriendo Pardo Agenda (escritorio)..."
+            exec "./node_modules/electron/dist/$(cat node_modules/electron/path.txt)" .
         fi
+        if [ "$MODO" = "start" ] && electron_del_sistema >/dev/null; then
+            abrir_con_sistema
+        fi
+        reparar_electron; ESTADO=$?
+        if [ "$ESTADO" = 1 ]; then exit 1; fi
+        if [ "$ESTADO" = 2 ]; then abrir_con_sistema; fi
         verde "Abriendo Pardo Agenda (escritorio)..."
-        exec npx --no-install electron . 2>/dev/null || exec ./node_modules/electron/dist/electron .
+        exec "./node_modules/electron/dist/$(cat node_modules/electron/path.txt)" .
+        ;;
+    sistema)
+        abrir_con_sistema || { rojo "No hay Electron del sistema. Prueba: sudo pacman -S --needed electron"; exit 1; }
         ;;
     dist|dist:linux)
         azul "Generando instaladores para Linux..."
@@ -196,7 +211,7 @@ case "$MODO" in
         ;;
     *)
         rojo "Modo desconocido: $MODO"
-        echo "Usa: start | build | repair | info | dist:linux | dist:win | dist:mac"
+        echo "Usa: start | build | sistema | repair | info | dist:linux | dist:win | dist:mac"
         exit 1
         ;;
 esac

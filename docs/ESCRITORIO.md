@@ -40,6 +40,18 @@ Y luego, una sola orden desde la raíz del repo:
 Hace todo: compila el frontend si falta, instala Electron y abre la ventana.
 Si cambias código del frontend: `./scripts/desktop-local.sh build`.
 
+### Abrir ya, sin descargar Electron (tienes `electron39` de pacman)
+
+Si `./scripts/desktop-local.sh info` dice `Sistema: /usr/bin/electron39`, puedes
+abrir la app al instante con el Electron del sistema, sin bajar 100 MB:
+
+```bash
+./scripts/desktop-local.sh sistema
+```
+
+Es el mismo programa (versión 39 en vez de 33) y sirve para usar la app y para
+desarrollar; el binario local solo hace falta si vas a empaquetar.
+
 ### Si npm bloquea el `postinstall` de Electron
 
 Síntoma exacto:
@@ -211,7 +223,8 @@ En el workflow, el valor se toma de la variable de repositorio `REACT_APP_API_UR
 | Wayland raro | Añade `--ozone-platform=x11` |
 | Cambié el frontend y no se ve | `./scripts/desktop-local.sh build` |
 | `cd: ../desktop no existe` | Estás en un commit antiguo: `git pull origin arena/5477f59c-pardo-agenda` |
-| `Electron failed to install correctly` | `./scripts/desktop-local.sh repair` (o `node desktop/node_modules/electron/install.js`) |
+| `Electron failed to install correctly` | `./scripts/desktop-local.sh sistema` (inmediato) o `./scripts/desktop-local.sh repair` |
+| npm 12 bloquea los install scripts | `cd desktop && npm install electron --ignore-scripts && node node_modules/electron/install.js` |
 | Aviso de 77 vulnerabilidades en `npm install` | Vienen de `react-scripts` 5 (dependencias de desarrollo). No afectan al build ni al instalador. |
 
 ---
