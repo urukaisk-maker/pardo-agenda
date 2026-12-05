@@ -42,21 +42,53 @@ Si cambias código del frontend: `./scripts/desktop-local.sh build`.
 
 ### Si npm bloquea el `postinstall` de Electron
 
-npm moderno bloquea los *install scripts* y entonces Electron se queda sin binario
-(error típico: `Electron failed to install correctly`). El script lo intenta arreglar solo,
-pero si te sale el aviso:
+Síntoma exacto:
 
 ```
-npm warn install-scripts 2 packages had install scripts blocked...
+Error: Electron failed to install correctly, please delete node_modules/electron and try installing again
+    at getElectronPath (/…/node_modules/electron/index.js:17:11)
 ```
 
-haz:
+Significa que npm **no ejecutó** el script de instalación y por eso falta
+`node_modules/electron/path.txt`. El paquete está, el binario no.
+
+Arreglo automático (el script ya lo intenta, pero forzado):
+
+```bash
+./scripts/desktop-local.sh repair
+```
+
+Arreglo a mano, el que siempre funciona porque **no pasa por npm**:
 
 ```bash
 cd desktop
+rm -rf node_modules/electron
+npm install electron --ignore-scripts --no-audit --no-fund
+node node_modules/electron/install.js    # descarga el binario (~100 MB)
+cd ..
+./scripts/desktop-local.sh
+```
+
+Si tu npm pide autorización explícita (npm nuevo):
+
+```bash
+cd desktop
+npm install-scripts ls
 npm install-scripts approve electron
 npm rebuild electron
-npm start
+```
+
+Y si nada de eso va, usa el Electron de Arch (Garuda):
+
+```bash
+sudo pacman -S --needed electron
+cd ~/pardo-agenda && electron desktop
+```
+
+Diagnóstico rápido de dónde está el problema:
+
+```bash
+./scripts/desktop-local.sh info
 ```
 
 La primera vez se descarga Electron (~100 MB).
@@ -179,7 +211,7 @@ En el workflow, el valor se toma de la variable de repositorio `REACT_APP_API_UR
 | Wayland raro | Añade `--ozone-platform=x11` |
 | Cambié el frontend y no se ve | `./scripts/desktop-local.sh build` |
 | `cd: ../desktop no existe` | Estás en un commit antiguo: `git pull origin arena/5477f59c-pardo-agenda` |
-| `Electron failed to install correctly` | `cd desktop && npm install-scripts approve electron && npm rebuild electron` |
+| `Electron failed to install correctly` | `./scripts/desktop-local.sh repair` (o `node desktop/node_modules/electron/install.js`) |
 | Aviso de 77 vulnerabilidades en `npm install` | Vienen de `react-scripts` 5 (dependencias de desarrollo). No afectan al build ni al instalador. |
 
 ---
