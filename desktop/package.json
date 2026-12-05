@@ -6,6 +6,11 @@
   "main": "main.js",
   "author": "Manuel Casimiro Carrasco",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/urukaisk-maker/pardo-agenda.git"
+  },
+  "homepage": "https://github.com/urukaisk-maker/pardo-agenda",
   "private": true,
   "scripts": {
     "start": "electron .",
