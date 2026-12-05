@@ -89,6 +89,16 @@ docker compose up -d --build
 Guía completa paso a paso (requisitos, Postgres, variables, problemas típicos):
 **[docs/INSTALACION-LOCAL.md](docs/INSTALACION-LOCAL.md)**
 
+### 🖥️ App de escritorio (Windows · Linux · macOS)
+
+```bash
+cd frontend && npm install && npm run build
+cd ../desktop && npm install && npm start
+```
+
+Instaladores para los tres sistemas: **[docs/ESCRITORIO.md](docs/ESCRITORIO.md)**
+(workflow de GitHub Actions incluido). La versión de escritorio **no pide registro**.
+
 ### 🎨 Rediseño Anime Azul
 
 - Estudio técnico y plan por fases: **[docs/ESTUDIO-REMODELACION.md](docs/ESTUDIO-REMODELACION.md)**

@@ -1,5 +1,6 @@
 import React from "react";
 import { fetchAPI } from "./useAPI";
+import { permisoNotificaciones, pedirPermisoNotificaciones } from "../utils/notificaciones";
 
 function urlBase64ToUint8Array(base64String) {
     const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -13,7 +14,7 @@ function urlBase64ToUint8Array(base64String) {
 }
 
 export function usePushNotifications() {
-    const [permission, setPermission] = React.useState(Notification.permission);
+    const [permission, setPermission] = React.useState(permisoNotificaciones);
     const [subscription, setSubscription] = React.useState(null);
     const [error, setError] = React.useState(null);
 
@@ -25,7 +26,7 @@ export function usePushNotifications() {
             if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
                 throw new Error("Push no soportado en este navegador");
             }
-            const perm = await Notification.requestPermission();
+            const perm = await pedirPermisoNotificaciones();
             setPermission(perm);
             if (perm !== "granted") throw new Error("Permiso denegado");
             const registration = await navigator.serviceWorker.ready;

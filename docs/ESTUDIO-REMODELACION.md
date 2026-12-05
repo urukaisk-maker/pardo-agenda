@@ -308,6 +308,35 @@ tus imágenes nuevas. Es el tramo con más impacto visual y el de menor riesgo t
   antes el build local se quedaba apuntando a Render. Eliminado el volumen de desarrollo que
   tapaba el build de la imagen.
 
+### ✅ Fase 3 completa — Navegación 2.0 (sidebar)
+- **Sidebar lateral fijo** en escritorio (268 px) y **cajón deslizante** con fondo oscuro en móvil,
+  más barra superior compacta en pantallas pequeñas.
+- **6 categorías / 29 secciones** (antes: 4 desplegables en la barra superior, sin estado activo):
+  Panel, Organización, Personal, Progreso, Herramientas y Sistema.
+- Estado activo con `NavLink`, buscador dentro del sidebar (Ctrl+K), tres mini-métricas
+  (XP / racha / tareas) y **botón de modo día-noche** (antes el modo oscuro no tenía interruptor).
+- Se conservan todos los atajos: `Ctrl+K`, `/`, `Ctrl+1…0`.
+
+### ✅ Fase 4 (lote 5) — Legales y avisos
+- Privacidad y Términos rediseñados con `prose` (mismo texto legal, nueva jerarquía visual).
+- Push Manager rediseñado.
+- **Robustez:** utilidades `frontend/src/utils/notificaciones.js`. Antes, cualquier entorno sin
+  la API `Notification` (WebView, Electron antiguo, tests) rompía la pantalla en blanco;
+  ahora muestra "No disponible" y la app sigue funcionando.
+
+### ✅ App de escritorio (Windows · Linux · macOS)
+- `desktop/`: Electron + servidor estático interno (BrowserRouter sigue funcionando sin tocar la app).
+- **Sin registro:** `preload` expone `window.pardoDesktop` y la app activa el modo local sola.
+- `electron-builder` configurado para `.exe` (NSIS), `.dmg`/`.zip` (x64 + arm64), `.AppImage` y `.deb`.
+- Icono de app generado (1024 px + `.ico`) y usado también en el manifest PWA.
+- Workflow `.github/workflows/desktop.yml`: compila los tres instaladores en runners reales.
+- Guía: `docs/ESCRITORIO.md`.
+- *Limitación del entorno:* aquí no se pudo descargar el binario de Electron (el proxy TLS del
+  sandbox rechaza el certificado), así que la app no se ha ejecutado en este entorno.
+  Sí están validados: sintaxis de `main.js`/`preload.js`, `package.json` de electron-builder,
+  el servidor estático (lógica) y el workflow de CI.
+
 ### ⏭️ Siguiente
-- Lote 5: legales (Privacidad/Términos/Cookies), Admin, Diagnóstico, Push, Instalar PWA.
-- Lote 6: pulido (foco, contraste, móvil 375 px, iconos PWA) y Fase 6 de arreglos técnicos.
+- Lote 6: Admin, Diagnóstico, Asistente e Instalar PWA con el tema nuevo.
+- Pulido: foco accesible, contraste, revisión a 375 px, capturas para el README.
+- Fase 6 de arreglos técnicos (ver §5) uno por commit.

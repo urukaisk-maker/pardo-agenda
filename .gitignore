@@ -10,3 +10,5 @@ storage/uploads/*
 # Entorno local de desarrollo
 .env.local
 frontend/.env.local
+desktop/node_modules/
+desktop/dist/

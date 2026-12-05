@@ -1,92 +1,120 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 
-const categories = [
+/* ============================================================================
+   Categorías de la agenda (solo rutas que existen de verdad)
+   ========================================================================== */
+const CATEGORIAS = [
   {
+    id: "panel",
+    name: "Panel",
+    icon: "🏠",
+    desc: "Tu día a día",
+    items: [
+      { path: "/", icon: "🏡", name: "Hoy", end: true },
+      { path: "/dashboard", icon: "📊", name: "Dashboard" },
+      { path: "/rachas", icon: "🔥", name: "Rachas" },
+      { path: "/progreso", icon: "📸", name: "Mi progreso" }
+    ]
+  },
+  {
+    id: "organizacion",
     name: "Organización",
     icon: "📋",
+    desc: "Planifica y cumple",
     items: [
       { path: "/calendario", icon: "📅", name: "Calendario" },
       { path: "/habitos", icon: "✅", name: "Hábitos" },
-      { path: "/notas", icon: "📝", name: "Notas" },
-      { path: "/deseos", icon: "⭐", name: "Deseos" },
-      { path: "/recordatorios", icon: "⏰", name: "Recordatorios" }
+      { path: "/recordatorios", icon: "⏰", name: "Recordatorios" },
+      { path: "/compras", icon: "🛒", name: "Compras" }
     ]
   },
   {
+    id: "personal",
     name: "Personal",
-    icon: "👤",
+    icon: "🌙",
+    desc: "Tu espacio íntimo",
     items: [
       { path: "/diario", icon: "📔", name: "Diario" },
-      { path: "/logros", icon: "🏆", name: "Logros" },
-      { path: "/frases", icon: "💬", name: "Frases" },
-      { path: "/idiomas", icon: "🌍", name: "Idiomas" }
+      { path: "/notas", icon: "📝", name: "Notas" },
+      { path: "/deseos", icon: "⭐", name: "Deseos" },
+      { path: "/frases", icon: "💬", name: "Frases" }
     ]
   },
   {
+    id: "progreso",
+    name: "Progreso",
+    icon: "🏆",
+    desc: "Lo que ya has logrado",
+    items: [
+      { path: "/logros", icon: "🏆", name: "Logros" },
+      { path: "/estadisticas", icon: "📈", name: "Estadísticas" }
+    ]
+  },
+  {
+    id: "herramientas",
     name: "Herramientas",
     icon: "🔧",
+    desc: "Cajón de utilidades",
     items: [
-      { path: "/servicios", icon: "🔗", name: "Servicios" },
-      { path: "/calculadora", icon: "🔢", name: "Calculadora" },
       { path: "/pomodoro", icon: "🍅", name: "Pomodoro" },
-      { path: "/compras", icon: "🛒", name: "Compras" },
-      { path: "/contactos", icon: "📇", name: "Contactos" }
+      { path: "/calculadora", icon: "🔢", name: "Calculadora" },
+      { path: "/contactos", icon: "📇", name: "Contactos" },
+      { path: "/servicios", icon: "🔗", name: "Servicios" },
+      { path: "/juego", icon: "🎮", name: "Atrapa a Pardo" },
+      { path: "/asistente", icon: "🤖", name: "Asistente" }
     ]
   },
   {
-    name: "Datos",
-    icon: "📊",
+    id: "sistema",
+    name: "Sistema",
+    icon: "⚙️",
+    desc: "Ajustes y datos",
     items: [
-      { path: "/estadisticas", icon: "📈", name: "Estadísticas" },
-      { path: "/exportar", icon: "📤", name: "Exportar" },
-      { path: "/notificaciones-push", icon: "🔔", name: "Push" },
-      { path: "/progreso", icon: "📸", name: "Progreso" },
-      { path: "/admin", icon: "🛡️", name: "Admin" },
-      { path: "/juego", icon: "🎮", name: "Juego" }
+      { path: "/temas", icon: "🎨", name: "Temas" },
+      { path: "/idiomas", icon: "🌍", name: "Idiomas" },
+      { path: "/exportar", icon: "📤", name: "Exportar datos" },
+      { path: "/notificaciones", icon: "🔔", name: "Notificaciones" },
+      { path: "/notificaciones-push", icon: "📲", name: "Push" },
+      { path: "/diagnostico", icon: "🧭", name: "Diagnóstico" },
+      { path: "/admin", icon: "🛡️", name: "Administración" },
+      { path: "/privacidad", icon: "🔒", name: "Privacidad" },
+      { path: "/terminos", icon: "📄", name: "Términos" }
     ]
   }
 ];
 
-function Navigation({ user, logout }) {
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+const TODAS = CATEGORIAS.flatMap(c => c.items);
+
+function leerResumen() {
+  try {
+    const xp = parseInt(localStorage.getItem("pardo_xp") || "0", 10);
+    const streak = parseInt(localStorage.getItem("pardo_streak") || "0", 10);
+    const calendario = JSON.parse(localStorage.getItem("pardo_calendar") || "{}");
+    const tareas = Object.values(calendario).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0);
+    const notas = JSON.parse(localStorage.getItem("pardo_notes") || "[]").length;
+    return { xp, streak, tareas, notas };
+  } catch {
+    return { xp: 0, streak: 0, tareas: 0, notas: 0 };
+  }
+}
+
+function Navigation({ user, logout, darkMode, setDarkMode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [openCategory, setOpenCategory] = useState(null);
+  const [abiertos, setAbiertos] = useState(() => CATEGORIAS.map(c => c.id));
   const [searchTerm, setSearchTerm] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [showSearch, setShowSearch] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [resumen] = useState(leerResumen);
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
 
-  const allSections = [
-    { path: "/", name: "Inicio", icon: "🏠" },
-    { path: "/calendario", name: "Calendario", icon: "📅" },
-    { path: "/diario", name: "Diario", icon: "📔" },
-    { path: "/habitos", name: "Hábitos", icon: "✅" },
-    { path: "/notas", name: "Notas", icon: "📝" },
-    { path: "/deseos", name: "Deseos", icon: "⭐" },
-    { path: "/logros", name: "Logros", icon: "🏆" },
-    { path: "/frases", name: "Frases", icon: "💬" },
-    { path: "/estadisticas", name: "Estadísticas", icon: "📊" },
-    { path: "/servicios", name: "Servicios", icon: "🔧" },
-    { path: "/exportar", name: "Exportar", icon: "📤" },
-    { path: "/notificaciones", name: "Alertas", icon: "🔔" },
-    { path: "/notificaciones-push", name: "Push", icon: "🔔" },
-    { path: "/progreso", name: "Progreso", icon: "📸" },
-    { path: "/admin", name: "Admin", icon: "🛡️" },
-    { path: "/temas", name: "Temas", icon: "🎨" },
-    { path: "/asistente", name: "Asistente IA", icon: "🤖" },
-    { path: "/idiomas", name: "Idiomas", icon: "🌍" },
-    { path: "/pomodoro", name: "Pomodoro", icon: "🍅" },
-    { path: "/compras", name: "Compras", icon: "🛒" },
-    { path: "/contactos", name: "Contactos", icon: "📇" },
-    { path: "/calculadora", name: "Calculadora", icon: "🔢" },
-    { path: "/juego", name: "Juego", icon: "🎮" },
-    { path: "/recordatorios", name: "Recordatorios", icon: "⏰" },
-    { path: "/diagnostico", name: "Diagnóstico", icon: "🧭" }
-  ];
+  const toggleCategoria = (id) => {
+    setAbiertos(a => (a.includes(id) ? a.filter(x => x !== id) : [...a, id]));
+  };
 
+  /* Atajos de teclado (se mantienen igual que antes) */
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -124,16 +152,16 @@ function Navigation({ user, logout }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [navigate]);
 
+  /* Buscador */
   useEffect(() => {
     if (searchTerm.trim() === "") {
       setSearchResults([]);
       setShowSearch(false);
       setSelectedIndex(0);
     } else {
-      const filtered = allSections.filter(s =>
-        s.name.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-      setSearchResults(filtered);
+      const q = searchTerm.toLowerCase();
+      const filtrados = TODAS.filter(s => s.name.toLowerCase().includes(q));
+      setSearchResults(filtrados);
       setShowSearch(true);
       setSelectedIndex(0);
     }
@@ -155,6 +183,7 @@ function Navigation({ user, logout }) {
           navigate(selected.path);
           setSearchTerm("");
           setShowSearch(false);
+          setMenuOpen(false);
         }
       } else if (e.key === "Escape") {
         setShowSearch(false);
@@ -174,29 +203,64 @@ function Navigation({ user, logout }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  return (
-    <nav className="nav">
-      <div className="nav__inner">
-        <Link to="/" className="nav__brand">🐕 Pardo</Link>
+  useEffect(() => {
+    document.body.classList.toggle("has-drawer", menuOpen);
+    return () => document.body.classList.remove("has-drawer");
+  }, [menuOpen]);
 
-        <div ref={searchInputRef} className="nav__search">
+  const cerrar = () => setMenuOpen(false);
+
+  const alternarModo = () => {
+    const nuevo = !darkMode;
+    setDarkMode(nuevo);
+    localStorage.setItem("pardo_dark", nuevo.toString());
+  };
+
+  return (
+    <>
+      {/* ---------- Barra superior (solo móvil) ---------- */}
+      <header className="topbar">
+        <button onClick={() => setMenuOpen(true)} className="topbar__burger" aria-label="Abrir menú" aria-expanded={menuOpen}>☰</button>
+        <Link to="/" className="topbar__brand">🐕 Pardo</Link>
+        <button onClick={alternarModo} className="topbar__chip" aria-label="Cambiar modo claro/oscuro">{darkMode ? "☀️" : "🌙"}</button>
+        <span className="topbar__streak" title="Racha de días">🔥 {resumen.streak}</span>
+      </header>
+
+      {/* ---------- Fondo del cajón móvil ---------- */}
+      <div className={"sidebar-scrim" + (menuOpen ? " is-open" : "")} onClick={cerrar} aria-hidden="true" />
+
+      {/* ---------- Sidebar ---------- */}
+      <aside className={"sidebar" + (menuOpen ? " is-open" : "")} aria-label="Navegación principal">
+        <div className="sidebar__head">
+          <Link to="/" className="sidebar__brand" onClick={cerrar}>
+            <span className="sidebar__logo" aria-hidden="true">🐕</span>
+            <span className="sidebar__brand-text">
+              <strong>Pardo</strong>
+              <small>Agenda · Anime Azul</small>
+            </span>
+          </Link>
+          <button onClick={cerrar} className="sidebar__close" aria-label="Cerrar menú">✕</button>
+        </div>
+
+        <div ref={searchInputRef} className="sidebar__search">
+          <span className="sidebar__search-icon" aria-hidden="true">🔍</span>
           <input
             ref={searchInputRef}
             type="text"
-            placeholder="🔍 Buscar... (Ctrl+K)"
+            placeholder="Buscar sección… (Ctrl+K)"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            className="nav__input"
+            className="sidebar__input"
             aria-label="Buscar sección"
           />
           {showSearch && searchResults.length > 0 && (
-            <div className="nav__results" role="listbox">
+            <div className="sidebar__results" role="listbox">
               {searchResults.map((section, index) => (
                 <Link
                   key={section.path}
                   to={section.path}
-                  onClick={() => { setSearchTerm(""); setShowSearch(false); setMenuOpen(false); }}
-                  className={"nav__result" + (index === selectedIndex ? " is-active" : "")}
+                  onClick={() => { setSearchTerm(""); setShowSearch(false); cerrar(); }}
+                  className={"sidebar__result" + (index === selectedIndex ? " is-active" : "")}
                   role="option"
                   aria-selected={index === selectedIndex}
                 >
@@ -206,86 +270,67 @@ function Navigation({ user, logout }) {
               ))}
             </div>
           )}
-        </div>
-
-        {!isMobile && (
-          <div className="nav__cats">
-            {categories.map(cat => (
-              <div key={cat.name} className="nav__cat-wrap">
-                <button
-                  onClick={() => setOpenCategory(openCategory === cat.name ? null : cat.name)}
-                  className="nav__cat"
-                  aria-expanded={openCategory === cat.name}
-                >
-                  {cat.icon} {cat.name} ▾
-                </button>
-                {openCategory === cat.name && (
-                  <div className="nav__dropdown">
-                    {cat.items.map(item => (
-                      <Link key={item.path} to={item.path} onClick={() => setOpenCategory(null)} className="nav__dropdown-link">
-                        {item.icon} {item.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="nav__actions">
-          {isMobile ? (
-            <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="nav__burger"
-              aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? "✕" : "☰"}
-            </button>
-          ) : (
-            <span className="nav__user">👤 {user?.username}</span>
-          )}
-          {!isMobile && <button onClick={logout} className="nav__logout">Salir</button>}
-        </div>
-      </div>
-
-      {isMobile && menuOpen && (
-        <div className="nav__mobile">
-          <Link to="/" onClick={() => setMenuOpen(false)} className="nav__mobile-home">🏠 Inicio</Link>
-          {categories.map(cat => (
-            <div key={cat.name}>
-              <button
-                onClick={() => setOpenCategory(openCategory === cat.name ? null : cat.name)}
-                className="nav__mobile-cat"
-                aria-expanded={openCategory === cat.name}
-              >
-                <span>{cat.icon} {cat.name}</span>
-                <span aria-hidden="true">{openCategory === cat.name ? "▴" : "▾"}</span>
-              </button>
-              {openCategory === cat.name && (
-                <div className="nav__mobile-sub">
-                  {cat.items.map(item => (
-                    <Link
-                      key={item.path}
-                      to={item.path}
-                      onClick={() => { setMenuOpen(false); setOpenCategory(null); }}
-                      className="nav__mobile-link"
-                    >
-                      {item.icon} {item.name}
-                    </Link>
-                  ))}
-                </div>
-              )}
+          {showSearch && searchResults.length === 0 && (
+            <div className="sidebar__results">
+              <p className="sidebar__noresult">Nada por aquí. Prueba “notas” o “rachas”.</p>
             </div>
-          ))}
-          <div className="nav__mobile-footer">
-            <span>👤 {user?.username}</span>
-            <button onClick={logout} className="nav__logout">Salir</button>
+          )}
+        </div>
+
+        <nav className="sidebar__nav">
+          {CATEGORIAS.map(cat => {
+            const abierta = abiertos.includes(cat.id);
+            return (
+              <section key={cat.id} className="sidebar__group">
+                <button
+                  onClick={() => toggleCategoria(cat.id)}
+                  className="sidebar__group-title"
+                  aria-expanded={abierta}
+                >
+                  <span className="sidebar__group-icon" aria-hidden="true">{cat.icon}</span>
+                  <span className="sidebar__group-name">{cat.name}</span>
+                  <span className="sidebar__chevron" aria-hidden="true">{abierta ? "▾" : "▸"}</span>
+                </button>
+                {abierta && (
+                  <ul className="sidebar__items">
+                    {cat.items.map(item => (
+                      <li key={item.path}>
+                        <NavLink
+                          to={item.path}
+                          end={item.end}
+                          onClick={cerrar}
+                          className={({ isActive }) => "sidebar__link" + (isActive ? " is-active" : "")}
+                        >
+                          <span className="sidebar__link-icon" aria-hidden="true">{item.icon}</span>
+                          <span>{item.name}</span>
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar__stats">
+          <div className="sidebar__stat"><span aria-hidden="true">⚡</span><strong>{resumen.xp}</strong><small>XP</small></div>
+          <div className="sidebar__stat"><span aria-hidden="true">🔥</span><strong>{resumen.streak}</strong><small>Racha</small></div>
+          <div className="sidebar__stat"><span aria-hidden="true">✅</span><strong>{resumen.tareas}</strong><small>Tareas</small></div>
+        </div>
+
+        <div className="sidebar__foot">
+          <button onClick={alternarModo} className="sidebar__theme">
+            {darkMode ? "☀️ Modo día" : "🌙 Modo noche"}
+          </button>
+          <div className="sidebar__user">
+            <span className="sidebar__avatar" aria-hidden="true">👤</span>
+            <span className="sidebar__username" title={user?.username}>{user?.username}</span>
+            <button onClick={logout} className="sidebar__logout">Salir</button>
           </div>
         </div>
-      )}
-    </nav>
+      </aside>
+    </>
   );
 }
 

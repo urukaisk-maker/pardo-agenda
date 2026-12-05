@@ -17,6 +17,7 @@ import LogrosAvanzados from "./components/LogrosAvanzados";
 import Temas from "./components/Temas";
 import Asistente from "./components/Asistente";
 import Navigation from "./components/Navigation";
+import { permisoNotificaciones, pedirPermisoNotificaciones, mostrarNotificacion } from "./utils/notificaciones";
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from "react-router-dom";
 
 
@@ -47,6 +48,10 @@ function AuthProvider({ children }) {
     const [user, setUser] = React.useState(null);
     const [loading, setLoading] = React.useState(true);
     React.useEffect(() => {
+        // App de escritorio: no hace falta registro, se entra en modo local
+        if (window.pardoDesktop && !localStorage.getItem("pardo_token")) {
+            localStorage.setItem("pardo_guest", "true");
+        }
         if (localStorage.getItem("pardo_guest") === "true") {
             setUser({ id: "guest", username: "invitado", email: "invitado@pardo.com" });
         setLoading(false);
@@ -317,9 +322,7 @@ function Recordatorios() {
             const currentTime = now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0");
             reminders.forEach(r => {
                 if (r.time === currentTime && !r.notified) {
-                    if (Notification.permission === "granted") {
-                        new Notification("🔔 Recordatorio Pardo", { body: r.text });
-                    }
+                    mostrarNotificacion("🔔 Recordatorio Pardo", { body: r.text });
                     const updated = reminders.map(x => x.id === r.id ? { ...x, notified: true } : x);
                     setReminders(updated);
                 }
@@ -673,9 +676,10 @@ function Exportar() {
 }
 
 function Notificaciones() {
-    const [permission, setPermission] = React.useState(Notification.permission);
-    const requestPermission = async () => { const r = await Notification.requestPermission(); setPermission(r); };
+    const [permission, setPermission] = React.useState(permisoNotificaciones);
+    const requestPermission = async () => { const r = await pedirPermisoNotificaciones(); setPermission(r); };
     const state = permission === "granted" ? "ok" : permission === "denied" ? "no" : "wait";
+    const soportado = permission !== "unsupported";
     return (
         <div className="page page--narrow">
             <header className="page__head">
@@ -685,10 +689,11 @@ function Notificaciones() {
             <div className="panel" style={{ textAlign: "center" }}>
                 <p style={{ margin: "0 0 14px" }}>
                     <span className={"status-pill is-" + state}>
-                        {permission === "granted" ? "✅ Permitido" : permission === "denied" ? "❌ Denegado" : "⚠️ Sin decidir"}
+                        {permission === "granted" ? "✅ Permitido" : permission === "denied" ? "❌ Denegado" : permission === "unsupported" ? "🚫 No disponible" : "⚠️ Sin decidir"}
                     </span>
                 </p>
-                {permission !== "granted" && <button onClick={requestPermission} className="btn btn--primary">Solicitar permiso</button>}
+                {!soportado && <p className="page__sub">Este navegador no admite notificaciones del sistema.</p>}
+                {soportado && permission !== "granted" && <button onClick={requestPermission} className="btn btn--primary">Solicitar permiso</button>}
             </div>
         </div>
     );
@@ -910,7 +915,7 @@ function MainApp({ user, logout }) {
     return (
         <div className={"app-shell" + (darkMode ? " app-shell--dark" : "")}>
             <SplashScreen />
-            <Navigation user={user} logout={logout} darkMode={darkMode} />
+            <Navigation user={user} logout={logout} darkMode={darkMode} setDarkMode={setDarkMode} />
             <div className="app-main">
                 <Routes>
                     <Route path="/" element={<Home user={user} darkMode={darkMode} />} />
