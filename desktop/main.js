@@ -128,7 +128,7 @@ async function crearVentana() {
         title: "Pardo Agenda",
         show: false,
         autoHideMenuBar: true,
-        icon: path.join(__dirname, "resources", "icon.png"),
+        icon: path.join(__dirname, "assets", "icon.png"),
         webPreferences: {
             preload: path.join(__dirname, "preload.js"),
             contextIsolation: true,
