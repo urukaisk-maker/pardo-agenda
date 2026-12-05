@@ -110,6 +110,26 @@ La primera vez se descarga Electron (~100 MB).
 
 ---
 
+## 2.b Instalar la AppImage del release (sin compilar nada)
+
+Si solo quieres usar la app, no hace falta clonar y compilar:
+
+```bash
+./scripts/instalar-appimage.sh
+```
+
+Qué hace:
+
+1. Pregunta a la API de GitHub cuál es el último release (o el que pases con `--version`).
+2. Descarga la AppImage de tu arquitectura (`x86_64` o `arm64`).
+3. Extrae el icono de dentro de la propia AppImage.
+4. La deja en `~/.local/bin/pardo-agenda` con permisos de ejecución.
+5. Crea `~/.local/share/applications/pardo-agenda.desktop` para que salga en el menú.
+6. Avisa si falta `libfuse2` (en Arch/Garuda: `sudo pacman -S --needed fuse2`).
+
+Opciones: `--run` (abrir al terminar), `--version vX.Y.Z`, `--dir <carpeta>`,
+`--url <espejo>`, `--uninstall`.
+
 ## 3. Generar los instaladores
 
 ```bash
