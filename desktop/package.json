@@ -1,7 +1,7 @@
 {
   "name": "pardo-agenda-desktop",
   "productName": "Pardo Agenda",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Pardo Agenda — tu agenda con mascota, sin registro",
   "main": "main.js",
   "author": "Manuel Casimiro Carrasco",
